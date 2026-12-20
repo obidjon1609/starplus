@@ -6,7 +6,7 @@ import {
   DEFAULT_ENABLED_PRODUCTS,
   DEFAULT_MARKUPS,
   DEFAULT_PARTNER_CONFIG,
-} from '../shared/pricing';
+} from '../shared/pricing.ts';
 import type {
   AnnouncementConfig,
   CustomBotCommand,
@@ -19,7 +19,7 @@ import type {
   PromoCodeRule,
   PublicStoreSettings,
   TpOrder,
-} from '../shared/types';
+} from '../shared/types.ts';
 
 interface AdminCredential {
   salt: string;

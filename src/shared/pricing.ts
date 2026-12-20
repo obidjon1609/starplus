@@ -5,7 +5,7 @@ import type {
   PartnerConfig,
   ProductKey,
   PurchaseProductKey,
-} from './types';
+} from './types.ts';
 
 export const DEFAULT_MARKUPS: MarkupConfig = {
   stars: { percent: 8, flatUzs: 0 },

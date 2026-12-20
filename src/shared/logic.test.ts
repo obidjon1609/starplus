@@ -10,19 +10,19 @@ import {
   formatUzs,
   buildFragmentGiftSlug,
   isValidFragmentGiftSlug,
-} from './validation';
+} from './validation.ts';
 import {
   applyPromoDiscount,
   calculateSellPrice,
   computeMaxPriceBuffer,
   DEFAULT_PARTNER_CONFIG,
   mapTpErrorToUzbek,
-} from './pricing';
+} from './pricing.ts';
 import {
   clampViewportScale,
   detectCurrentSeason,
   resolveActiveSeason,
-} from './seasons';
+} from './seasons.ts';
 
 test('normalizeTelegramUsername handles @, t.me URLs, and invalid usernames', () => {
   assert.equal(normalizeTelegramUsername('@durov'), 'durov');

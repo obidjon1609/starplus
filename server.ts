@@ -8,7 +8,7 @@ import {
   initializeTelegramBot,
   restartTelegramBot,
   simulateBotCommand,
-} from './src/server/bot';
+} from './src/server/bot.ts';
 import {
   changeAdminPasscode,
   claimAdminPasscode,
@@ -26,8 +26,8 @@ import {
   updatePartnerConfig,
   validateAndApplyPromo,
   verifyAdminPasscode,
-} from './src/server/store';
-import { verifyTelegramInitData } from './src/server/telegramAuth';
+} from './src/server/store.ts';
+import { verifyTelegramInitData } from './src/server/telegramAuth.ts';
 import {
   executeStorePurchase,
   fetchAndCacheFragmentLottie,
@@ -35,8 +35,8 @@ import {
   isLiveApiConfigured,
   rewriteMediaUrl,
   tpCall,
-} from './src/server/tpClient';
-import { calculateSellPrice, computeMaxPriceBuffer, mapTpErrorToUzbek } from './src/shared/pricing';
+} from './src/server/tpClient.ts';
+import { calculateSellPrice, computeMaxPriceBuffer, mapTpErrorToUzbek } from './src/shared/pricing.ts';
 import {
   generateRequestId,
   normalizePostLink,
@@ -45,7 +45,7 @@ import {
   validatePlayerId,
   validateRequestId,
   validateTonConnectLink,
-} from './src/shared/validation';
+} from './src/shared/validation.ts';
 import type {
   ProductKey,
   PurchaseProductKey,
@@ -57,7 +57,7 @@ import type {
   TpOrder,
   TpProductSummary,
   TpRentItem,
-} from './src/shared/types';
+} from './src/shared/types.ts';
 
 const PORT = 3000;
 

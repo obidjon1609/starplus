@@ -1,4 +1,4 @@
-import type { TpNftCollection, TpNftItem, TpRentItem } from '../shared/types';
+import type { TpNftCollection, TpNftItem, TpRentItem } from '../shared/types.ts';
 
 interface NftCollectionSeed {
   id: string;

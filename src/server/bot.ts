@@ -1,8 +1,8 @@
 import { Bot, InlineKeyboard, webhookCallback } from 'grammy';
 import type { Request, Response } from 'express';
-import { executeStorePurchase, tpCall } from './tpClient';
-import { getLocalOrders, getPartnerConfig, logBotActivity } from './store';
-import { calculateSellPrice, mapTpErrorToUzbek } from '../shared/pricing';
+import { executeStorePurchase, tpCall } from './tpClient.ts';
+import { getLocalOrders, getPartnerConfig, logBotActivity } from './store.ts';
+import { calculateSellPrice, mapTpErrorToUzbek } from '../shared/pricing.ts';
 import {
   formatUzs,
   normalizePostLink,
@@ -10,7 +10,7 @@ import {
   validateGiftComment,
   validatePlayerId,
   validateTonConnectLink,
-} from '../shared/validation';
+} from '../shared/validation.ts';
 import type {
   BotStatusInfo,
   PartnerConfig,
@@ -19,7 +19,7 @@ import type {
   TpGiftItem,
   TpNumberCountry,
   TpOrder,
-} from '../shared/types';
+} from '../shared/types.ts';
 
 type ConversationStep =
   | { flow: 'stars_amount' }

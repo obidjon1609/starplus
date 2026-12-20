@@ -5,7 +5,7 @@ import {
   validatePlayerId,
   validateRequestId,
   validateTonConnectLink,
-} from '../shared/validation';
+} from '../shared/validation.ts';
 import type {
   TpDonatGame,
   TpGiftItem,
@@ -13,12 +13,12 @@ import type {
   TpNumberCountry,
   TpOrder,
   TpProductSummary,
-} from '../shared/types';
+} from '../shared/types.ts';
 import {
   TELEGRAM_RENT_GIFTS,
   buildTelegramNftCollections,
   buildTelegramNftItems,
-} from './telegramNftCatalog';
+} from './telegramNftCatalog.ts';
 
 // Realistic deterministic Sandbox data matching TrafikPlus Partner API v1.0 schemas
 // Used automatically only when TP_API_KEY is not configured in server environment.
