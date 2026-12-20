@@ -84,6 +84,9 @@ export function CollectibleVisual({
   const [lottieReady, setLottieReady] = useState(false);
   const [lottieFailed, setLottieFailed] = useState(false);
   const [fallbackFailed, setFallbackFailed] = useState(false);
+  // Only fetch/instantiate the Lottie once the card is near the viewport:
+  // a catalog page has 24 cards and starting them all on mount is what made the list heavy.
+  const [nearViewport, setNearViewport] = useState(false);
 
   const fallbackImgUrl =
     src || (fragmentSlug ? `https://nft.fragment.com/gift/${fragmentSlug}.webp` : '');
@@ -93,6 +96,27 @@ export function CollectibleVisual({
   }, [src, fragmentSlug]);
 
   useEffect(() => {
+    const el = containerRef.current;
+    if (!el || nearViewport) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setNearViewport(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNearViewport(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '240px' }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [nearViewport]);
+
+  useEffect(() => {
+    if (!nearViewport) return;
     if (category !== 'gift' || !fragmentSlug) {
       setLottieReady(false);
       setLottieFailed(false);
@@ -162,7 +186,7 @@ export function CollectibleVisual({
         animRef.current = null;
       }
     };
-  }, [fragmentSlug, category]);
+  }, [fragmentSlug, category, nearViewport]);
 
   if (category === 'username') {
     return (
@@ -189,6 +213,12 @@ export function CollectibleVisual({
           onError={() => setFallbackFailed(true)}
           className="absolute inset-0 w-full h-full object-cover"
         />
+      )}
+
+      {(lottieFailed || !fragmentSlug) && (fallbackFailed || !fallbackImgUrl) && (
+        <div className="absolute inset-0 flex items-center justify-center text-3xl opacity-60" aria-hidden="true">
+          🎁
+        </div>
       )}
 
       {/* Official Telegram NFT Lottie container (renders Background, Pattern, and animated Model) */}
