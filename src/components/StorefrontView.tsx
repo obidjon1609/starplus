@@ -156,6 +156,7 @@ export function StorefrontView({
   const [promoDiscount, setPromoDiscount] = useState(0);
   const [originalSellPrice, setOriginalSellPrice] = useState<number | null>(null);
   const [promoError, setPromoError] = useState<string | null>(null);
+  const [showWidgetsMobile, setShowWidgetsMobile] = useState(false);
   const configuratorRef = useRef<HTMLDivElement>(null);
   const checkoutRef = useRef<HTMLElement>(null);
 
@@ -780,7 +781,7 @@ export function StorefrontView({
             {' · '}
             {bootstrap.apiMode === 'live' ? 'Jonli API ulangan' : 'Sandbox sinov rejimi'}
           </p>
-          <h1 className="font-display text-xl sm:text-3xl md:text-4xl font-bold tracking-tight text-stone-900 dark:text-stone-100 text-balance">
+          <h1 className="font-display text-lg sm:text-3xl md:text-4xl font-bold tracking-tight text-stone-900 dark:text-stone-100 text-balance">
             {settings.heroTitle}
           </h1>
           <p className="hidden sm:block text-sm text-stone-600 dark:text-stone-400">
@@ -812,6 +813,18 @@ export function StorefrontView({
 
       {/* Responsive iOS Bento Widgets (controllable from Admin Panel) */}
       {settings.showBentoWidgets !== false && (
+        <button
+          type="button"
+          onClick={() => setShowWidgetsMobile((v) => !v)}
+          aria-expanded={showWidgetsMobile}
+          className="sm:hidden ios-tap w-full flex items-center justify-between px-4 min-h-[44px] rounded-[14px] ios-track text-sm font-semibold text-stone-700 dark:text-stone-200"
+        >
+          <span>Fasl, mavzu va statistika</span>
+          <span aria-hidden="true">{showWidgetsMobile ? '▲' : '▼'}</span>
+        </button>
+      )}
+      {settings.showBentoWidgets !== false && (
+        <div className={showWidgetsMobile ? '' : 'hidden sm:block'}>
         <BentoWidgets
           activeSeason={activeSeason}
           seasonPref={seasonPref}
@@ -826,14 +839,19 @@ export function StorefrontView({
           onQuickSelectProduct={handleQuickSelectProduct}
           onNavigateOrders={onNavigateOrders}
         />
+        </div>
       )}
 
       {/* Category Filter + Sub-product Switcher */}
-      <section aria-label="Katalog filtri" ref={configuratorRef} className="space-y-3 scroll-mt-20">
+      <section
+        aria-label="Katalog filtri"
+        ref={configuratorRef}
+        className="space-y-3 scroll-mt-20 max-sm:sticky max-sm:top-12 max-sm:z-20 max-sm:-mx-3 max-sm:px-3 max-sm:py-2 max-sm:bg-[var(--cream-glass)] max-sm:backdrop-blur-xl"
+      >
         <div
           role="group"
           aria-label="Xizmat toifalari filtri"
-          className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+          className="hidden sm:flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
         >
           <div className="flex items-center gap-1 p-1 rounded-[16px] ios-track overflow-x-auto scrollbar-none max-w-full">
             {visibleCategoryFilters.map((cat) => {

@@ -59,7 +59,8 @@ import type {
   TpRentItem,
 } from './src/shared/types.ts';
 
-const PORT = 3000;
+// Production stays on 3000 (the Railway domain targets it); LOCAL_PORT is for the dev preview only.
+const PORT = Number(process.env.LOCAL_PORT) || 3000;
 
 function requireAdmin(req: express.Request, res: express.Response, next: express.NextFunction): void {
   if (!isValidAdminToken(req.header('Authorization'))) {
