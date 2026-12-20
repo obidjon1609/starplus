@@ -3,91 +3,54 @@
 
 @layer base {
   :root {
-    --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: "Fredoka", "Nunito", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: "Nunito", -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-    /* Creamy iOS Neutral Surfaces (Light) */
-    --cream-canvas: #fbf9f5;
-    --cream-surface: #ffffff;
-    --cream-subtle: #f4efe6;
-    --cream-track: #ebe4d8;
-    --cream-border: rgba(60, 50, 38, 0.09);
-    --cream-glass: rgba(251, 249, 245, 0.84);
-    --cream-shadow: 0 10px 30px -14px rgba(42, 34, 24, 0.09);
+    /* Creamy surfaces: warm paper + frosted glass */
+    --cream-canvas: #fff4e3;
+    --cream-surface: rgba(255, 253, 248, 0.78);
+    --cream-subtle: rgba(255, 238, 212, 0.75);
+    --cream-track: #f6e3c4;
+    --cream-border: rgba(110, 72, 36, 0.14);
+    --cream-glass: rgba(255, 249, 238, 0.72);
+    --cream-shadow: 0 2px 0 rgba(255, 255, 255, 0.9) inset, 0 14px 30px -16px rgba(120, 72, 28, 0.35);
+    --ink: #3b2a1a;
+    --ink-soft: #7b6550;
 
-    /* Seasonal Accent Defaults (Qish / Winter) */
-    --season-accent: #1d5fd6;
-    --season-accent-hover: #174eb5;
-    --season-tint: #edf3fc;
-    --season-ambient: radial-gradient(65% 55% at 85% 0%, rgba(29, 95, 214, 0.08) 0%, rgba(251, 249, 245, 0) 100%);
+    --season-accent: #3f7cf4;
+    --season-deep: #2757bf;
+    --season-accent-hover: #356fe0;
+    --season-tint: rgba(63, 124, 244, 0.14);
+    --blob-a: rgba(255, 176, 128, 0.55);
+    --blob-b: rgba(120, 190, 255, 0.45);
+    --blob-c: rgba(255, 220, 120, 0.5);
+    --season-ambient: none;
   }
 
-  :root[data-season="qish"] {
-    --season-accent: #1d5fd6;
-    --season-accent-hover: #174eb5;
-    --season-tint: #edf3fc;
-    --season-ambient: radial-gradient(65% 55% at 85% 0%, rgba(29, 95, 214, 0.08) 0%, rgba(251, 249, 245, 0) 100%);
-  }
-
-  :root[data-season="bahor"] {
-    --season-accent: #157a5b;
-    --season-accent-hover: #106249;
-    --season-tint: #ebf6f1;
-    --season-ambient: radial-gradient(65% 55% at 85% 0%, rgba(21, 122, 91, 0.09) 0%, rgba(251, 249, 245, 0) 100%);
-  }
-
-  :root[data-season="yoz"] {
-    --season-accent: #0b7299;
-    --season-accent-hover: #085b7b;
-    --season-tint: #eaf5fa;
-    --season-ambient: radial-gradient(65% 55% at 85% 0%, rgba(217, 130, 43, 0.09) 0%, rgba(251, 249, 245, 0) 100%);
-  }
-
-  :root[data-season="kuz"] {
-    --season-accent: #b24b1d;
-    --season-accent-hover: #923b14;
-    --season-tint: #faeee8;
-    --season-ambient: radial-gradient(65% 55% at 85% 0%, rgba(178, 75, 29, 0.09) 0%, rgba(251, 249, 245, 0) 100%);
-  }
+  :root[data-season="qish"]  { --season-accent: #3f7cf4; --season-deep: #2757bf; --season-accent-hover: #356fe0; --season-tint: rgba(63,124,244,.14); --blob-b: rgba(120,190,255,.5); }
+  :root[data-season="bahor"] { --season-accent: #20a97c; --season-deep: #137a58; --season-accent-hover: #1b966e; --season-tint: rgba(32,169,124,.15); --blob-b: rgba(140,230,190,.5); }
+  :root[data-season="yoz"]   { --season-accent: #f08a1c; --season-deep: #b45f08; --season-accent-hover: #dc7b10; --season-tint: rgba(240,138,28,.16); --blob-b: rgba(255,214,120,.55); }
+  :root[data-season="kuz"]   { --season-accent: #d9532a; --season-deep: #9c3414; --season-accent-hover: #c4471f; --season-tint: rgba(217,83,42,.15); --blob-b: rgba(255,170,130,.5); }
 
   :root.dark {
-    --cream-canvas: #0d0e12;
-    --cream-surface: #16181f;
-    --cream-subtle: #1e212a;
-    --cream-track: #252834;
-    --cream-border: rgba(255, 255, 255, 0.09);
-    --cream-glass: rgba(13, 14, 18, 0.84);
-    --cream-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+    --cream-canvas: #17131f;
+    --cream-surface: rgba(44, 36, 58, 0.62);
+    --cream-subtle: rgba(60, 50, 80, 0.55);
+    --cream-track: #2c2540;
+    --cream-border: rgba(255, 236, 214, 0.13);
+    --cream-glass: rgba(30, 24, 42, 0.7);
+    --cream-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 16px 34px -16px rgba(0, 0, 0, 0.7);
+    --ink: #fbeedd;
+    --ink-soft: #bfae9a;
+    --blob-a: rgba(255, 140, 90, 0.18);
+    --blob-b: rgba(90, 140, 255, 0.2);
+    --blob-c: rgba(255, 200, 90, 0.12);
   }
-
-  :root.dark[data-season="qish"] {
-    --season-accent: #4e8eff;
-    --season-accent-hover: #6aa1ff;
-    --season-tint: rgba(78, 142, 255, 0.14);
-    --season-ambient: radial-gradient(65% 55% at 85% 0%, rgba(78, 142, 255, 0.13) 0%, rgba(13, 14, 18, 0) 100%);
-  }
-
-  :root.dark[data-season="bahor"] {
-    --season-accent: #34b88e;
-    --season-accent-hover: #4ac8a0;
-    --season-tint: rgba(52, 184, 142, 0.14);
-    --season-ambient: radial-gradient(65% 55% at 85% 0%, rgba(52, 184, 142, 0.13) 0%, rgba(13, 14, 18, 0) 100%);
-  }
-
-  :root.dark[data-season="yoz"] {
-    --season-accent: #38b2d8;
-    --season-accent-hover: #53c1e3;
-    --season-tint: rgba(56, 178, 216, 0.14);
-    --season-ambient: radial-gradient(65% 55% at 85% 0%, rgba(56, 178, 216, 0.13) 0%, rgba(13, 14, 18, 0) 100%);
-  }
-
-  :root.dark[data-season="kuz"] {
-    --season-accent: #e57b48;
-    --season-accent-hover: #ed8e60;
-    --season-tint: rgba(229, 123, 72, 0.14);
-    --season-ambient: radial-gradient(65% 55% at 85% 0%, rgba(229, 123, 72, 0.13) 0%, rgba(13, 14, 18, 0) 100%);
-  }
+  :root.dark[data-season="qish"]  { --season-accent: #6b9dff; --season-deep: #3a64c7; --season-accent-hover: #86b0ff; --season-tint: rgba(107,157,255,.18); }
+  :root.dark[data-season="bahor"] { --season-accent: #3ccf9d; --season-deep: #1c8a68; --season-accent-hover: #5adbb0; --season-tint: rgba(60,207,157,.18); }
+  :root.dark[data-season="yoz"]   { --season-accent: #ffa23a; --season-deep: #b5690f; --season-accent-hover: #ffb35c; --season-tint: rgba(255,162,58,.18); }
+  :root.dark[data-season="kuz"]   { --season-accent: #ff8052; --season-deep: #b24822; --season-accent-hover: #ff9670; --season-tint: rgba(255,128,82,.18); }
 
   html {
     font-family: var(--font-sans);
@@ -97,8 +60,13 @@
 
   body {
     background-color: var(--cream-canvas);
-    background-image: var(--season-ambient);
+    background-image:
+      radial-gradient(420px 360px at 8% 4%, var(--blob-a), transparent 70%),
+      radial-gradient(480px 420px at 100% 12%, var(--blob-b), transparent 70%),
+      radial-gradient(520px 420px at 30% 100%, var(--blob-c), transparent 70%);
+    background-attachment: fixed;
     background-repeat: no-repeat;
+    color: var(--ink);
     overflow-x: clip;
   }
 
@@ -111,32 +79,47 @@
   }
 }
 
-/* Creamy iOS Card & Interactive Surface Tokens */
+/* Glassy-cartoon surface tokens */
 .ios-widget {
   background-color: var(--cream-surface);
-  border: 1px solid var(--cream-border);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 2px solid var(--cream-border);
   box-shadow: var(--cream-shadow);
-  border-radius: 22px;
+  border-radius: 28px;
 }
 
 .ios-track {
   background-color: var(--cream-subtle);
-  border: 1px solid var(--cream-border);
+  border: 2px solid var(--cream-border);
 }
 
 .ios-glass {
   background-color: var(--cream-glass);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
 }
 
+/* Chunky "sticker" button: solid colour with a hard bottom edge that presses down */
 .ios-accent-bg {
   background-color: var(--season-accent);
   color: #ffffff;
+  box-shadow: 0 4px 0 var(--season-deep), 0 10px 18px -8px var(--season-deep);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
 }
 
 .ios-accent-bg:hover:not(:disabled) {
   background-color: var(--season-accent-hover);
+}
+
+.ios-accent-bg:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--season-deep);
+}
+
+.ios-accent-bg:disabled {
+  box-shadow: none;
+  opacity: 0.55;
 }
 
 .ios-accent-text {
@@ -149,12 +132,28 @@
 }
 
 .ios-tap {
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, border-color 150ms ease;
+  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 150ms ease,
+    border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .ios-tap:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.96);
 }
+
+/* Floating glass dock + decorative sticker blobs */
+.dock-glass {
+  background-color: var(--cream-glass);
+  backdrop-filter: saturate(190%) blur(24px);
+  -webkit-backdrop-filter: saturate(190%) blur(24px);
+  border: 2px solid var(--cream-border);
+  box-shadow: var(--cream-shadow);
+}
+
+@keyframes floaty {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-6px) rotate(var(--r, 0deg)); }
+}
+.floaty { animation: floaty 4s ease-in-out infinite; }
 
 .text-balance {
   text-wrap: balance;

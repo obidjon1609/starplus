@@ -10,7 +10,7 @@ interface GuideViewProps {
 
 export function GuideView({ botUsername, supportUsername, apiMode, onOpenStore }: GuideViewProps) {
   return (
-    <section className="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-10 pb-24 md:pb-12 space-y-6 sm:space-y-8">
+    <section className="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-10 pb-32 md:pb-12 space-y-6 sm:space-y-8">
       <div className="space-y-2.5 border-b border-[var(--cream-border)] pb-5 sm:pb-6">
         <p className="text-xs font-semibold ios-accent-text">
           Hamkorlik API va Foydalanish Qo‘llanmasi
@@ -25,7 +25,7 @@ export function GuideView({ botUsername, supportUsername, apiMode, onOpenStore }
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
         <div className="ios-widget p-5 sm:p-6 space-y-3">
-          <div className="w-10 h-10 rounded-[14px] ios-accent-tint flex items-center justify-center">
+          <div className="w-10 h-10 rounded-[18px] ios-accent-tint flex items-center justify-center">
             <Terminal className="w-5 h-5" />
           </div>
           <h2 className="font-display text-lg font-semibold text-stone-900 dark:text-stone-100">
@@ -38,7 +38,7 @@ export function GuideView({ botUsername, supportUsername, apiMode, onOpenStore }
             </strong>
             . Jonli savdoni boshlash uchun server muhitiga quyidagi maxfiy o‘zgaruvchilarni kiriting:
           </p>
-          <ul className="text-xs font-mono text-stone-700 dark:text-stone-300 space-y-1.5 ios-track p-3.5 rounded-[14px] overflow-x-auto">
+          <ul className="text-xs font-mono text-stone-700 dark:text-stone-300 space-y-1.5 ios-track p-3.5 rounded-[18px] overflow-x-auto">
             <li className="break-all">TP_API_KEY=tpk_... (52 belgili hamkor kaliti)</li>
             <li className="break-all">TELEGRAM_BOT_TOKEN=... (@BotFather tokeni)</li>
             <li className="break-all">APP_URL=https://... (WebApp Mini App havolasi)</li>
@@ -46,7 +46,7 @@ export function GuideView({ botUsername, supportUsername, apiMode, onOpenStore }
         </div>
 
         <div className="ios-widget p-5 sm:p-6 space-y-3">
-          <div className="w-10 h-10 rounded-[14px] ios-accent-tint flex items-center justify-center">
+          <div className="w-10 h-10 rounded-[18px] ios-accent-tint flex items-center justify-center">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <h2 className="font-display text-lg font-semibold text-stone-900 dark:text-stone-100">
@@ -54,15 +54,15 @@ export function GuideView({ botUsername, supportUsername, apiMode, onOpenStore }
           </h2>
           <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
             Har bir xarid so‘roviga takrorlanmas{' '}
-            <code className="font-mono text-xs ios-track px-1.5 py-0.5 rounded-[6px]">request_id</code>{' '}
+            <code className="font-mono text-xs ios-track px-1.5 py-0.5 rounded-[10px]">request_id</code>{' '}
             biriktiriladi va kutish vaqti 180 soniya qilib belgilangan. Tarmoq uzilib qolsa, backend avval buyurtma holatini tekshiradi va faqat yetib bormagan bo‘lsagina o‘sha{' '}
-            <code className="font-mono text-xs ios-track px-1.5 py-0.5 rounded-[6px]">request_id</code>{' '}
+            <code className="font-mono text-xs ios-track px-1.5 py-0.5 rounded-[10px]">request_id</code>{' '}
             bilan qayta yuboradi.
           </p>
         </div>
 
         <div className="ios-widget p-5 sm:p-6 space-y-3">
-          <div className="w-10 h-10 rounded-[14px] ios-accent-tint flex items-center justify-center">
+          <div className="w-10 h-10 rounded-[18px] ios-accent-tint flex items-center justify-center">
             <Smartphone className="w-5 h-5" />
           </div>
           <h2 className="font-display text-lg font-semibold text-stone-900 dark:text-stone-100">
@@ -75,7 +75,7 @@ export function GuideView({ botUsername, supportUsername, apiMode, onOpenStore }
         </div>
 
         <div className="ios-widget p-5 sm:p-6 space-y-3">
-          <div className="w-10 h-10 rounded-[14px] ios-accent-tint flex items-center justify-center">
+          <div className="w-10 h-10 rounded-[18px] ios-accent-tint flex items-center justify-center">
             <KeyRound className="w-5 h-5" />
           </div>
           <h2 className="font-display text-lg font-semibold text-stone-900 dark:text-stone-100">
@@ -84,7 +84,7 @@ export function GuideView({ botUsername, supportUsername, apiMode, onOpenStore }
           <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
             Ijara buyurtmasi <span className="font-mono text-xs">active</span> holatiga o‘tgach, mijoz{' '}
             <strong>fragment.com</strong> saytiga Telegram bilan kirib «Connect TON» → QR yonidagi «Copy Link» tugmasidan{' '}
-            <code className="font-mono text-xs ios-track px-1.5 py-0.5 rounded-[6px]">tc://...</code>{' '}
+            <code className="font-mono text-xs ios-track px-1.5 py-0.5 rounded-[10px]">tc://...</code>{' '}
             havolani oladi va Buyurtmalar sahifasida ulaydi.
           </p>
         </div>
@@ -100,7 +100,7 @@ export function GuideView({ botUsername, supportUsername, apiMode, onOpenStore }
         <button
           type="button"
           onClick={onOpenStore}
-          className="ios-tap min-h-[44px] px-5 py-2.5 text-sm font-semibold rounded-[14px] ios-accent-bg whitespace-nowrap shrink-0 w-full sm:w-auto"
+          className="ios-tap min-h-[44px] px-5 py-2.5 text-sm font-semibold rounded-[18px] ios-accent-bg whitespace-nowrap shrink-0 w-full sm:w-auto"
         >
           Do‘konga o‘tish
         </button>
