@@ -945,11 +945,16 @@ export async function initializeTelegramBot(): Promise<BotStatusInfo> {
       botRunning = true;
     } else {
       await bot.api.deleteWebhook({ drop_pending_updates: false }).catch(() => {});
-      void bot.start({
-        onStart: () => {
-          botRunning = true;
-        },
-      });
+      void bot
+        .start({
+          onStart: () => {
+            botRunning = true;
+          },
+        })
+        .catch((err) => {
+          botRunning = false;
+          botLastError = err instanceof Error ? err.message : 'Polling xatosi';
+        });
       activeMode = 'polling';
       botRunning = true;
     }
