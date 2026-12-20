@@ -1,0 +1,2361 @@
+Boshlash
+1 / 17
+Hamkorlik API orqali bizning barcha mahsulotlarni — Stars, Telegram Premium, giftlar, o'yin donatlari, Telegram akkauntlar (nomer), NFT giftlar va NFT ijarani — o'z botingiz yoki saytingizdan sotishingiz mumkin. Buyurtma narxi botdagi balansingizdan yechiladi; mijozingizga qancha narxda sotish — o'zingizga havola.
+
+4 qadamda ishga tushirish
+Ruxsat oling. «Kabinet» bo'limida «Ruxsat so'rash»ni bosing — so'rov adminga boradi. Admin tasdiqlagach botdan xabar keladi. Ruxsatsiz kalit yaratib bo'lmaydi.
+Kalit yarating. «Kabinet» → «Kalit yaratish». Kalit faqat bir marta ko'rsatiladi — darhol xavfsiz joyga saqlang.
+Balansni to'ldiring. API xaridlari botdagi balansingizdan to'lanadi.
+So'rov yuboring. Quyidagi manzilga, action parametri va X-API-Key sarlavhasi bilan.
+API manzili — barcha amallar uchun bitta
+https://trafikplus.uz/web_app/partner.php
+Birinchi so'rov: balansni tekshirish
+curl "https://trafikplus.uz/web_app/partner.php?action=balance" \
+  -H "X-API-Key: tpk_SIZNING_KALITINGIZ"
+Javob
+{
+  "ok": true,
+  "balance": 5000000,
+  "currency": "UZS"
+}
+Avval me, balance va products amallarini sinab ko'ring — ular pul sarflamaydi. Tayyor PHP / Python / Node.js funksiyalari — qo'llanma oxiridagi «Tayyor kod» bo'limida.
+
+Kalit va xavfsizlik
+2 / 17
+Har bir so'rovda API kalit yuboriladi. Kalit tpk_ bilan boshlanadi va 52 belgidan iborat.
+
+X-API-Key: <kalit>
+Tavsiya etiladi. So'rov sarlavhasida.
+Authorization: Bearer <kalit>
+Muqobil usul (sarlavhada).
+api_key=<kalit>
+So'rov tanasida. Faqat sarlavha yuborib bo'lmaydigan hollarda. Manzil satriga (URL) yozmang — server jurnallarida qolib ketadi.
+Qoidalar
+Kalitni faqat admin ruxsat bergan foydalanuvchi yarata oladi. Ruxsat olib qo'yilsa kalit o'sha zahoti o'chadi va hech bir so'rov qabul qilinmaydi.
+Kalit faqat bir marta ko'rsatiladi. Bizda kalitning o'zi emas, xeshi saqlanadi — yo'qotsangiz, yangisini yaratasiz.
+«Yangi kalit» yaratilsa eski kalit darhol ishlamay qoladi (bir vaqtda bitta kalit amal qiladi).
+Kalitni faqat serveringizda saqlang. Brauzerdagi skriptga, mobil ilova ichiga yoki ochiq repozitoriyga joylamang. API brauzerdan to'g'ridan-to'g'ri chaqirish uchun mo'ljallanmagan.
+So'rovlarni faqat HTTPS orqali yuboring.
+Kalit begona qo'lga tushgan deb gumon qilsangiz — «Kabinet»da darhol yangisini yarating yoki o'chiring.
+Bitta IP manzildan 5 daqiqa ichida 20 marta noto'g'ri kalit yuborilsa, o'sha manzildan kelgan so'rovlar vaqtincha (5 daqiqagacha) to'xtatiladi — too_many_attempts.
+
+
+So'rov va javob
+3 / 17
+Barcha so'rovlar bitta manzilga yuboriladi; qaysi amal bajarilishi action parametri bilan belgilanadi.
+
+POST + JSON
+Tavsiya etiladi. Content-Type: application/json, tanada JSON obyekt.
+POST + forma
+Content-Type: application/x-www-form-urlencoded.
+GET
+Faqat o'qish amallari uchun (balance, products, *.list, order …). Xarid amallari GET orqali qabul qilinmaydi — 405.
+POST + JSON
+curl -X POST "https://trafikplus.uz/web_app/partner.php" \
+  -H "X-API-Key: tpk_SIZNING_KALITINGIZ" \
+  -H "Content-Type: application/json" \
+  -d '{"action":"stars.buy","username":"durov","amount":500,"request_id":"ord-10293"}'
+Javob
+Javob har doim JSON. Natijani ok maydoni bildiradi.
+
+Muvaffaqiyatli javob
+{
+  "ok": true,
+  "order": {
+    "id": 1532,
+    "number": "W1532",
+    "request_id": "ord-10293",
+    "product": "stars",
+    "status": "completed",
+    "title": "500 Stars",
+    "price": 140000,
+    "refunded": 0,
+    "created_at": 1795881600,
+    "updated_at": 1795881609,
+    "username": "durov",
+    "amount": 500
+  },
+  "balance": 4860000
+}
+Xato javobi
+{
+  "ok": false,
+  "error": "invalid_amount",
+  "message": "Stars miqdori ruxsat etilgan oraliqda emas.",
+  "min": 50,
+  "max": 100000
+}
+error — xatoning o'zgarmas kodi (dasturingiz shunga tayansin).
+message — odam o'qiydigan izoh (matni o'zgarishi mumkin).
+Ba'zi xatolarda qo'shimcha maydonlar keladi: param, min, max, price, balance, shortage, order_id, refunded.
+HTTP holatlari
+200
+So'rov bajarildi (ok: true).
+400
+So'rov noto'g'ri: parametr yetishmaydi yoki xato.
+401
+Kalit yuborilmagan yoki noto'g'ri.
+402
+Balans yetarli emas.
+403
+Ruxsat yo'q, hisob bloklangan yoki mahsulot API uchun o'chirilgan.
+404
+Buyurtma / mahsulot topilmadi.
+405
+So'rov usuli noto'g'ri (xaridlar faqat POST).
+409
+Ziddiyat: narx o'zgardi, mahsulot band, request_id takrorlandi, holat mos emas.
+413
+So'rov hajmi 64 KB dan katta.
+422
+Qabul qiluvchi / post / izoh rad etildi (pul qaytarilgan).
+429
+Limit oshdi — Retry-After sarlavhasidagi soniyalardan keyin qayta urining.
+500
+Ichki xatolik.
+502
+Yetkazib berishda xatolik — pul to'liq qaytarilgan.
+503
+Xizmat yoki mahsulot vaqtincha ishlamayapti.
+HTTP kodidan ko'ra javobdagi ok va error maydonlariga tayaning: tana har doim JSON bo'lib keladi.
+Umumiy kelishuvlar
+Summalar — butun son, so'mda (UZS).
+Vaqt — Unix vaqti (soniyalarda).
+Matnlar — UTF-8.
+Username durov, @durov yoki https://t.me/durov ko'rinishida yuborilishi mumkin.
+Buyurtma raqami 1532 yoki W1532 ko'rinishida yuborilishi mumkin.
+Kelajakda javoblarga yangi maydonlar qo'shilishi mumkin — notanish maydonlarni e'tiborsiz qoldiring.
+
+
+Xarid xavfsizligi
+4 / 17
+request_id — pul ikki marta yechilmasin
+Har bir xarid so'roviga o'zingiz yaratgan takrorlanmas request_id qo'shing — masalan, o'z bazangizdagi buyurtma raqami.
+
+Ko'rinishi: 1–36 belgi; lotin harflari, raqamlar va - _ . : belgilari.
+Shu request_id bilan so'rov qayta yuborilsa, yangi xarid bajarilmaydi: avvalgi buyurtma qaytadi va javobda "duplicate": true bo'ladi.
+Shu request_id boshqa parametrlar bilan yuborilsa — duplicate_request xatosi (order_id — avvalgi buyurtma).
+request_id faqat sizning hisobingiz doirasida takrorlanmas bo'lishi kerak; muddati cheklanmagan.
+Takror so'rov javobi — pul qayta yechilmagan
+{
+  "ok": true,
+  "order": {
+    "id": 1532,
+    "number": "W1532",
+    "request_id": "ord-10293",
+    "product": "stars",
+    "status": "completed",
+    "title": "500 Stars",
+    "price": 140000,
+    "refunded": 0,
+    "created_at": 1795881600,
+    "updated_at": 1795881609,
+    "username": "durov",
+    "amount": 500
+  },
+  "duplicate": true,
+  "balance": 4860000
+}
+Javob kelmasa nima qilish kerak
+Stars, Premium va gift xaridlari odatda 5–60 soniyada, ba'zan 2–3 daqiqada bajariladi. Server so'rovni qabul qilgach, ulanish uzilib qolsa ham xaridni oxirigacha yakunlaydi.
+
+Xarid so'rovlari uchun kutish vaqtini (timeout) kamida 180 soniya qilib qo'ying.
+Javob kelmasa — buyurtma holatini order amali bilan, o'sha request_id orqali tekshiring.
+order amali not_found qaytarsa — so'rov bizga yetib kelmagan. Xaridni o'sha request_id bilan qayta yuboring.
+Bitta xarid uchun hech qachon yangi request_id bilan qayta urinmang — mahsulot ikki marta sotib olinadi.
+Buyurtma checking holatida bo'lsa — yetkazib berish natijasi hali tasdiqlanmagan. Pul vaqtincha ushlab turiladi. Kuting va order bilan kuzating: u completed (bajarildi) yoki failed (pul qaytarildi) holatiga o'tadi. Bu vaqtda qayta sotib olmang.
+max_price — narx himoyasi
+Narxlar o'zgarishi mumkin (ayniqsa NFT, ijara, nomer). Xarid so'roviga max_price qo'shsangiz, joriy narx undan yuqori bo'lgan taqdirda xarid bajarilmaydi: price_changed xatosi va joriy price qaytadi. Pul yechilmaydi.
+
+Pul qachon qaytariladi
+Xato javobida "refunded": true bo'lsa — pul yechilgan va to'liq qaytarilgan (buyurtma failed).
+refunded maydoni bo'lmagan xatolarda pul umuman yechilmagan.
+failed holatidagi buyurtmada refunded maydoni qaytarilgan summani ko'rsatadi.
+
+
+Buyurtma va holatlar
+5 / 17
+Har bir xarid amali order obyektini qaytaradi. Holat status maydonida:
+
+processing
+Qabul qilindi, bajarilmoqda.
+Nima qilish kerak: order amali bilan har 3–10 soniyada kuzating.
+completed
+Bajarildi — mahsulot yetkazildi.
+Nima qilish kerak: Yakuniy holat.
+active
+(faqat ijara) Ijara faol.
+Nima qilish kerak: end_at gacha davom etadi; ulash va uzaytirish mumkin.
+finished
+(faqat ijara) Ijara muddati tugadi.
+Nima qilish kerak: Yakuniy holat.
+failed
+Bajarilmadi — pul to'liq qaytarilgan.
+Nima qilish kerak: Yakuniy holat. Sababi error.code da.
+checking
+Natija noaniq, tekshirilmoqda.
+Nima qilish kerak: Kuting — completed yoki failed ga o'tadi. Qayta sotib olmang.
+order maydonlari
+idint
+Buyurtma raqami (son).
+numberstring
+Ko'rsatish uchun raqam: W1532.
+request_idstring | null
+Siz yuborgan request_id (yubormagan bo'lsangiz — null).
+productstring
+stars, post_stars, premium, gift, donat, number, nft, rent.
+statusstring
+Yuqoridagi jadvalga qarang.
+titlestring
+Mahsulotning qisqa nomi.
+priceint
+Balansdan yechilgan summa (so'm).
+refundedint
+Qaytarilgan summa (bajarilmagan bo'lsa price ga teng, aks holda 0).
+created_atint
+Yaratilgan vaqt (Unix).
+updated_atint
+Oxirgi o'zgarish vaqti (Unix).
+errorobject
+Faqat failed va checking holatida: code va message.
+Bundan tashqari har bir mahsulotning o'z maydonlari bor (username, amount, phone, item_id …) — ular tegishli bo'limlarda ko'rsatilgan.
+
+Bajarilmagan buyurtma
+{
+  "ok": true,
+  "order": {
+    "id": 1533,
+    "number": "W1533",
+    "request_id": "ord-10294",
+    "product": "stars",
+    "status": "failed",
+    "title": "100 Stars",
+    "price": 28000,
+    "refunded": 28000,
+    "created_at": 1795881600,
+    "updated_at": 1795881604,
+    "username": "nouser_12345",
+    "amount": 100,
+    "error": {
+      "code": "recipient_not_found",
+      "message": "Bunday username topilmadi. Pul to'liq qaytarilgan."
+    }
+  }
+}
+
+
+Umumiy amallar
+6 / 17
+Kalit ishlayotganini tekshirish, balans va limitlar.
+
+GET yoki POSTaction=me
+Parametrlar
+Qo'shimcha parametr talab qilinmaydi.
+
+So'rov namunasi
+res = tp_api("me")
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "partner": {
+    "id": 15,
+    "telegram_id": 123456789,
+    "username": "mening_botim",
+    "name": "Ali Valiyev",
+    "status": "active"
+  },
+  "balance": 5000000,
+  "currency": "UZS",
+  "api": {
+    "version": "1.0",
+    "enabled": true,
+    "key_created_at": 1795795200,
+    "requests_total": 1284
+  },
+  "limits": {
+    "requests_per_minute": 120,
+    "purchases_per_minute": 30,
+    "live_per_minute": 30,
+    "parallel_purchases": 5
+  },
+  "time": 1795881600
+}
+Botdagi balansingiz (so'mda).
+
+GET yoki POSTaction=balance
+Parametrlar
+Qo'shimcha parametr talab qilinmaydi.
+
+So'rov namunasi
+res = tp_api("balance")
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "balance": 5000000,
+  "currency": "UZS"
+}
+API orqali sotiladigan mahsulotlar va asosiy narxlar. available: false — mahsulot vaqtincha ishlamayapti. Admin API uchun o'chirgan mahsulotlar ro'yxatda bo'lmaydi.
+
+GET yoki POSTaction=products
+Parametrlar
+Qo'shimcha parametr talab qilinmaydi.
+
+So'rov namunasi
+res = tp_api("products")
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "products": [
+    {
+      "product": "stars",
+      "name": "Stars (profil)",
+      "available": true,
+      "price_per_star": 280,
+      "min": 50,
+      "max": 100000
+    },
+    {
+      "product": "post_stars",
+      "name": "Stars (post)",
+      "available": true,
+      "price_per_star": 250,
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "product": "premium",
+      "name": "Telegram Premium",
+      "available": true,
+      "packages": [
+        {
+          "months": 3,
+          "title": "3 oy",
+          "price": 179000
+        },
+        {
+          "months": 6,
+          "title": "6 oy",
+          "price": 329000
+        },
+        {
+          "months": 12,
+          "title": "1 yil",
+          "price": 599000
+        }
+      ]
+    },
+    {
+      "product": "gift",
+      "name": "Giftlar",
+      "available": true,
+      "count": 12
+    },
+    {
+      "product": "donat",
+      "name": "Donat (o'yinlar)",
+      "available": true,
+      "count": 48
+    },
+    {
+      "product": "number",
+      "name": "Nomer (TG akkaunt)",
+      "available": true
+    },
+    {
+      "product": "nft",
+      "name": "NFT giftlar",
+      "available": true,
+      "count": 1250,
+      "sale_open": true
+    },
+    {
+      "product": "rent",
+      "name": "NFT ijara",
+      "available": true,
+      "count": 640,
+      "categories": [
+        "gift",
+        "username"
+      ]
+    }
+  ],
+  "currency": "UZS"
+}
+price_per_star — ma'lumot uchun (kasr bo'lishi mumkin). Aniq summani price amali beradi.
+Xariddan oldin aniq summani bilish: stars, post_stars, premium, gift, donat, number. NFT narxi — nft.item, ijara narxi — rent.price amalida.
+
+GET yoki POSTaction=price
+Parametrlar
+productstringmajburiy
+stars | post_stars | premium | gift | donat | number
+amountintixtiyoriy
+Stars miqdori — stars, post_stars uchun majburiy.
+monthsintixtiyoriy
+3, 6 yoki 12 — premium uchun majburiy.
+gift_idintixtiyoriy
+gift uchun majburiy (gift.list dagi id).
+package_idintixtiyoriy
+donat uchun majburiy (donat.list dagi paket id).
+countrystringixtiyoriy
+number uchun majburiy (number.list dagi code).
+So'rov namunasi
+res = tp_api("price", product="stars", amount=500)
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "product": "stars",
+  "price": 140000,
+  "currency": "UZS",
+  "amount": 500
+}
+Xatolar
+missing_param400
+Majburiy parametr yuborilmadi.
+invalid_param400
+Parametr qiymati noto'g'ri.
+invalid_amount400
+Stars miqdori ruxsat etilgan oraliqda emas.
+invalid_months400
+Premium muddati noto'g'ri.
+not_found404
+Topilmadi.
+product_disabled403
+Bu mahsulot API orqali sotilmaydi.
+product_unavailable503
+Mahsulot vaqtincha mavjud emas.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+
+Stars
+7 / 17
+Ikki xil: foydalanuvchi profiliga Stars (stars) va kanal/guruh postiga Stars reaksiyasi (post_stars). Miqdor chegaralari va 1 Stars narxi — products amalida.
+
+Amallar
+Ko'rsatilgan username egasiga Stars yuboradi. Odatda 5–60 soniyada bajariladi va javobda yakuniy holat keladi.
+
+faqat POSTaction=stars.buy
+Parametrlar
+usernamestringmajburiy
+Qabul qiluvchi: durov, @durov yoki https://t.me/durov.
+amountintmajburiy
+Stars miqdori (products dagi min … max oralig'ida).
+max_priceintixtiyoriy
+Narx shu summadan yuqori bo'lsa xarid bajarilmaydi (price_changed). 0 yoki yuborilmasa — cheklanmaydi.
+request_idstringixtiyoriy
+Takrorlanmas so'rov belgisi (1–36 belgi). Juda tavsiya etiladi — «Xarid xavfsizligi» bo'limiga qarang.
+So'rov namunasi
+res = tp_api(
+    "stars.buy",
+    username="durov",
+    amount=500,
+    request_id="ord-10293",
+)
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "order": {
+    "id": 1532,
+    "number": "W1532",
+    "request_id": "ord-10293",
+    "product": "stars",
+    "status": "completed",
+    "title": "500 Stars",
+    "price": 140000,
+    "refunded": 0,
+    "created_at": 1795881600,
+    "updated_at": 1795881609,
+    "username": "durov",
+    "amount": 500
+  },
+  "balance": 4860000
+}
+Buyurtmaning qo'shimcha maydonlari
+usernamestring
+Qabul qiluvchi (@ belgisiz).
+amountint
+Stars miqdori.
+Xatolar
+invalid_recipient400
+Username noto'g'ri.
+invalid_amount400
+Stars miqdori ruxsat etilgan oraliqda emas.
+recipient_not_found422
+Bunday username topilmadi.
+insufficient_balance402
+Balans yetarli emas.
+price_changed409
+Narx siz ko'rsatgan chegaradan (max_price) yuqori.
+duplicate_request409
+Bu request_id boshqa parametrlar bilan ishlatilgan.
+invalid_request_id400
+request_id noto'g'ri.
+busy409
+Tizim band. Bir necha soniyadan keyin urinib ko'ring.
+provider_error502
+Buyurtmani bajarib bo'lmadi. Pul to'liq qaytarilgan.
+service_unavailable503
+Xizmat vaqtincha ishlamayapti. Keyinroq urinib ko'ring.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+Kanal yoki guruhdagi postga Stars reaksiyasini yuboradi.
+
+faqat POSTaction=post_stars.buy
+Parametrlar
+poststringmajburiy
+Post havolasi: https://t.me/kanal/123 (yoki t.me/kanal/123, t.me/c/1234567890/45).
+amountintmajburiy
+Stars miqdori.
+max_priceintixtiyoriy
+Narx shu summadan yuqori bo'lsa xarid bajarilmaydi (price_changed). 0 yoki yuborilmasa — cheklanmaydi.
+request_idstringixtiyoriy
+Takrorlanmas so'rov belgisi (1–36 belgi). Juda tavsiya etiladi — «Xarid xavfsizligi» bo'limiga qarang.
+So'rov namunasi
+res = tp_api(
+    "post_stars.buy",
+    post="https://t.me/durov/123",
+    amount=50,
+    request_id="post-551",
+)
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "order": {
+    "id": 1534,
+    "number": "W1534",
+    "request_id": "post-551",
+    "product": "post_stars",
+    "status": "completed",
+    "title": "50 Stars (post)",
+    "price": 12500,
+    "refunded": 0,
+    "created_at": 1795881600,
+    "updated_at": 1795881607,
+    "post": "https://t.me/durov/123",
+    "amount": 50
+  },
+  "balance": 4847500
+}
+Buyurtmaning qo'shimcha maydonlari
+poststring
+Post havolasi (to'liq ko'rinishda).
+amountint
+Stars miqdori.
+Xatolar
+invalid_post_link400
+Post havolasi noto'g'ri.
+invalid_amount400
+Stars miqdori ruxsat etilgan oraliqda emas.
+post_not_found422
+Post topilmadi.
+insufficient_balance402
+Balans yetarli emas.
+price_changed409
+Narx siz ko'rsatgan chegaradan (max_price) yuqori.
+duplicate_request409
+Bu request_id boshqa parametrlar bilan ishlatilgan.
+invalid_request_id400
+request_id noto'g'ri.
+busy409
+Tizim band. Bir necha soniyadan keyin urinib ko'ring.
+provider_error502
+Buyurtmani bajarib bo'lmadi. Pul to'liq qaytarilgan.
+service_unavailable503
+Xizmat vaqtincha ishlamayapti. Keyinroq urinib ko'ring.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+
+Telegram Premium
+8 / 17
+Telegram Premium obunasini sovg'a qilish: 3, 6 yoki 12 oy. 1 oylik obuna API orqali berilmaydi.
+
+Amallar
+Premium paketlari va ularning joriy narxi.
+
+GET yoki POSTaction=premium.list
+Parametrlar
+Qo'shimcha parametr talab qilinmaydi.
+
+So'rov namunasi
+res = tp_api("premium.list")
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "packages": [
+    {
+      "months": 3,
+      "title": "3 oy",
+      "price": 179000
+    },
+    {
+      "months": 6,
+      "title": "6 oy",
+      "price": 329000
+    },
+    {
+      "months": 12,
+      "title": "1 yil",
+      "price": 599000
+    }
+  ],
+  "currency": "UZS"
+}
+Xatolar
+product_disabled403
+Bu mahsulot API orqali sotilmaydi.
+product_unavailable503
+Mahsulot vaqtincha mavjud emas.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+Ko'rsatilgan username egasiga Premium obunasini yuboradi. Bajarilishi bir necha daqiqagacha cho'zilishi mumkin.
+
+faqat POSTaction=premium.buy
+Parametrlar
+usernamestringmajburiy
+Qabul qiluvchi username.
+monthsintmajburiy
+3, 6 yoki 12.
+max_priceintixtiyoriy
+Narx shu summadan yuqori bo'lsa xarid bajarilmaydi (price_changed). 0 yoki yuborilmasa — cheklanmaydi.
+request_idstringixtiyoriy
+Takrorlanmas so'rov belgisi (1–36 belgi). Juda tavsiya etiladi — «Xarid xavfsizligi» bo'limiga qarang.
+So'rov namunasi
+res = tp_api(
+    "premium.buy",
+    username="durov",
+    months=3,
+    request_id="prem-77",
+)
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "order": {
+    "id": 1535,
+    "number": "W1535",
+    "request_id": "prem-77",
+    "product": "premium",
+    "status": "completed",
+    "title": "Telegram Premium — 3 oy",
+    "price": 179000,
+    "refunded": 0,
+    "created_at": 1795881600,
+    "updated_at": 1795881621,
+    "username": "durov",
+    "months": 3
+  },
+  "balance": 4668500
+}
+Buyurtmaning qo'shimcha maydonlari
+usernamestring
+Qabul qiluvchi.
+monthsint
+Obuna muddati (oy).
+Xatolar
+invalid_recipient400
+Username noto'g'ri.
+invalid_months400
+Premium muddati noto'g'ri.
+recipient_not_found422
+Bunday username topilmadi.
+insufficient_balance402
+Balans yetarli emas.
+price_changed409
+Narx siz ko'rsatgan chegaradan (max_price) yuqori.
+duplicate_request409
+Bu request_id boshqa parametrlar bilan ishlatilgan.
+invalid_request_id400
+request_id noto'g'ri.
+busy409
+Tizim band. Bir necha soniyadan keyin urinib ko'ring.
+provider_error502
+Buyurtmani bajarib bo'lmadi. Pul to'liq qaytarilgan.
+service_unavailable503
+Xizmat vaqtincha ishlamayapti. Keyinroq urinib ko'ring.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+
+
+Giftlar
+9 / 17
+Telegramning oddiy (yulduzli) giftlari. Giftni ixtiyoriy izoh bilan yuborish mumkin.
+
+Amallar
+Sotuvdagi giftlar va narxlari.
+
+GET yoki POSTaction=gift.list
+Parametrlar
+Qo'shimcha parametr talab qilinmaydi.
+
+So'rov namunasi
+res = tp_api("gift.list")
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "gifts": [
+    {
+      "id": 1,
+      "name": "Ayiqcha",
+      "emoji": "🧸",
+      "category": "Oddiy giftlar",
+      "price": 7000
+    },
+    {
+      "id": 2,
+      "name": "Yurak",
+      "emoji": "💝",
+      "category": "Oddiy giftlar",
+      "price": 9000
+    }
+  ],
+  "currency": "UZS"
+}
+Xatolar
+product_disabled403
+Bu mahsulot API orqali sotilmaydi.
+product_unavailable503
+Mahsulot vaqtincha mavjud emas.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+Tanlangan giftni username egasiga yuboradi.
+
+faqat POSTaction=gift.buy
+Parametrlar
+gift_idintmajburiy
+gift.list dagi id.
+usernamestringmajburiy
+Qabul qiluvchi username.
+commentstringixtiyoriy
+Giftga biriktiriladigan izoh (200 belgigacha).
+max_priceintixtiyoriy
+Narx shu summadan yuqori bo'lsa xarid bajarilmaydi (price_changed). 0 yoki yuborilmasa — cheklanmaydi.
+request_idstringixtiyoriy
+Takrorlanmas so'rov belgisi (1–36 belgi). Juda tavsiya etiladi — «Xarid xavfsizligi» bo'limiga qarang.
+So'rov namunasi
+res = tp_api(
+    "gift.buy",
+    gift_id=2,
+    username="durov",
+    comment="Tabriklayman!",
+    request_id="gift-12",
+)
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "order": {
+    "id": 1536,
+    "number": "W1536",
+    "request_id": "gift-12",
+    "product": "gift",
+    "status": "completed",
+    "title": "Yurak",
+    "price": 9000,
+    "refunded": 0,
+    "created_at": 1795881600,
+    "updated_at": 1795881606,
+    "username": "durov",
+    "gift_id": 2,
+    "comment": "Tabriklayman!"
+  },
+  "balance": 4659500
+}
+Buyurtmaning qo'shimcha maydonlari
+usernamestring
+Qabul qiluvchi.
+gift_idint
+Gift raqami.
+commentstring
+Izoh (bo'sh bo'lishi mumkin).
+Xatolar
+not_found404
+Topilmadi.
+invalid_recipient400
+Username noto'g'ri.
+recipient_not_found422
+Bunday username topilmadi.
+comment_rejected422
+Izoh matni qabul qilinmadi.
+sold_out409
+Mahsulot tugagan yoki band.
+insufficient_balance402
+Balans yetarli emas.
+price_changed409
+Narx siz ko'rsatgan chegaradan (max_price) yuqori.
+duplicate_request409
+Bu request_id boshqa parametrlar bilan ishlatilgan.
+invalid_request_id400
+request_id noto'g'ri.
+busy409
+Tizim band. Bir necha soniyadan keyin urinib ko'ring.
+provider_error502
+Buyurtmani bajarib bo'lmadi. Pul to'liq qaytarilgan.
+service_unavailable503
+Xizmat vaqtincha ishlamayapti. Keyinroq urinib ko'ring.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+
+Donat (o'yinlar)
+10 / 17
+O'yin hisobini to'ldirish (PUBG Mobile UC, Free Fire olmoslari va boshqalar). Paket va o'yinchi ID si yuboriladi.
+
+Donat buyurtmasi avval processing holatida qabul qilinadi, odatda 1 daqiqa ichida completed ga o'tadi. Yakuniy holatni order amali bilan kuzating. Yetkazib bo'lmasa — failed, pul to'liq qaytadi.
+Amallar
+Sotuvdagi paketlar, o'yinlar bo'yicha guruhlangan.
+
+GET yoki POSTaction=donat.list
+Parametrlar
+game_idintixtiyoriy
+Faqat shu o'yinning paketlari.
+So'rov namunasi
+res = tp_api("donat.list")
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "games": [
+    {
+      "game_id": 1,
+      "name": "PUBG Mobile",
+      "packages": [
+        {
+          "id": 1,
+          "name": "60 UC",
+          "price": 12000
+        },
+        {
+          "id": 2,
+          "name": "120 UC",
+          "price": 23000
+        }
+      ]
+    },
+    {
+      "game_id": 2,
+      "name": "Free Fire",
+      "packages": [
+        {
+          "id": 3,
+          "name": "100 olmos",
+          "price": 11000
+        }
+      ]
+    }
+  ],
+  "currency": "UZS"
+}
+Xatolar
+product_disabled403
+Bu mahsulot API orqali sotilmaydi.
+product_unavailable503
+Mahsulot vaqtincha mavjud emas.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+Tanlangan paketni o'yinchi hisobiga yuboradi.
+
+faqat POSTaction=donat.buy
+Parametrlar
+package_idintmajburiy
+donat.list dagi paket id.
+player_idstringmajburiy
+O'yindagi o'yinchi ID si: faqat raqamlar, 4–20 xona.
+max_priceintixtiyoriy
+Narx shu summadan yuqori bo'lsa xarid bajarilmaydi (price_changed). 0 yoki yuborilmasa — cheklanmaydi.
+request_idstringixtiyoriy
+Takrorlanmas so'rov belgisi (1–36 belgi). Juda tavsiya etiladi — «Xarid xavfsizligi» bo'limiga qarang.
+So'rov namunasi
+res = tp_api(
+    "donat.buy",
+    package_id=1,
+    player_id="5123456789",
+    request_id="dn-204",
+)
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "order": {
+    "id": 1537,
+    "number": "W1537",
+    "request_id": "dn-204",
+    "product": "donat",
+    "status": "processing",
+    "title": "PUBG Mobile — 60 UC",
+    "price": 12000,
+    "refunded": 0,
+    "created_at": 1795881600,
+    "updated_at": 1795881601,
+    "package_id": 1,
+    "game": "PUBG Mobile",
+    "package": "60 UC",
+    "player_id": "5123456789"
+  },
+  "balance": 4647500
+}
+Buyurtmaning qo'shimcha maydonlari
+package_idint
+Paket raqami.
+gamestring
+O'yin nomi.
+packagestring
+Paket nomi.
+player_idstring
+O'yinchi ID si.
+Xatolar
+not_found404
+Topilmadi.
+invalid_player_id400
+O'yinchi ID noto'g'ri.
+insufficient_balance402
+Balans yetarli emas.
+price_changed409
+Narx siz ko'rsatgan chegaradan (max_price) yuqori.
+duplicate_request409
+Bu request_id boshqa parametrlar bilan ishlatilgan.
+invalid_request_id400
+request_id noto'g'ri.
+busy409
+Tizim band. Bir necha soniyadan keyin urinib ko'ring.
+provider_error502
+Buyurtmani bajarib bo'lmadi. Pul to'liq qaytarilgan.
+service_unavailable503
+Xizmat vaqtincha ishlamayapti. Keyinroq urinib ko'ring.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+
+Nomer (TG akkaunt)
+11 / 17
+Tayyor Telegram akkaunt: raqam beriladi, so'ng shu raqamga kelgan kirish kodi (va bo'lsa 2FA parol) olinadi.
+
+number.list — davlatlar, narx va qoldiq.
+number.buy — raqam olinadi (order.phone). Buyurtma darhol completed bo'ladi.
+Mijoz Nicegram, iMe yoki Plus Messenger ilovasida shu raqam bilan kirish so'rovini yuboradi (rasmiy Telegram ilovasidan so'ralganda kod kelmaydi).
+number.code — kirish kodi va (bo'lsa) 2FA parol. Kod hali kelmagan bo'lsa code_not_ready — 5–10 soniyadan keyin qayta so'rang.
+Raqam berilgach buyurtma bajarilgan hisoblanadi — pul qaytarilmaydi. Raqamni mijozingiz kirishga tayyor bo'lgandagina oling va kirish tartibini unga oldindan tushuntiring.
+Amallar
+Sotuvdagi davlatlar. available — qoldiq (taxminiy, bir necha daqiqada yangilanadi).
+
+GET yoki POSTaction=number.list
+Parametrlar
+Qo'shimcha parametr talab qilinmaydi.
+
+So'rov namunasi
+res = tp_api("number.list")
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "countries": [
+    {
+      "code": "ID",
+      "name": "Indonesia",
+      "price": 4500,
+      "available": 40
+    },
+    {
+      "code": "US",
+      "name": "USA",
+      "price": 7500,
+      "available": 12
+    }
+  ],
+  "currency": "UZS"
+}
+Xatolar
+product_disabled403
+Bu mahsulot API orqali sotilmaydi.
+product_unavailable503
+Mahsulot vaqtincha mavjud emas.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+Tanlangan davlatdan Telegram akkaunt raqamini oladi. Narx xarid paytida jonli tekshiriladi — max_price qo'yish tavsiya etiladi.
+
+faqat POSTaction=number.buy
+Parametrlar
+countrystringmajburiy
+Davlat kodi (number.list dagi code), masalan US.
+max_priceintixtiyoriy
+Narx shu summadan yuqori bo'lsa xarid bajarilmaydi (price_changed). 0 yoki yuborilmasa — cheklanmaydi.
+request_idstringixtiyoriy
+Takrorlanmas so'rov belgisi (1–36 belgi). Juda tavsiya etiladi — «Xarid xavfsizligi» bo'limiga qarang.
+So'rov namunasi
+res = tp_api(
+    "number.buy",
+    country="US",
+    max_price=8000,
+    request_id="num-31",
+)
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "order": {
+    "id": 1538,
+    "number": "W1538",
+    "request_id": "num-31",
+    "product": "number",
+    "status": "completed",
+    "title": "Telegram akkaunt — USA",
+    "price": 7500,
+    "refunded": 0,
+    "created_at": 1795881600,
+    "updated_at": 1795881602,
+    "country": "US",
+    "country_name": "USA",
+    "phone": "+12025550100",
+    "code": null,
+    "password": null
+  },
+  "balance": 4640000
+}
+Buyurtmaning qo'shimcha maydonlari
+countrystring
+Davlat kodi.
+country_namestring
+Davlat nomi.
+phonestring | null
+Berilgan raqam.
+codestring | null
+Oxirgi olingan kirish kodi.
+passwordstring | null
+2FA parol (bo'lsa).
+Xatolar
+invalid_param400
+Parametr qiymati noto'g'ri.
+not_found404
+Topilmadi.
+sold_out409
+Mahsulot tugagan yoki band.
+insufficient_balance402
+Balans yetarli emas.
+price_changed409
+Narx siz ko'rsatgan chegaradan (max_price) yuqori.
+duplicate_request409
+Bu request_id boshqa parametrlar bilan ishlatilgan.
+invalid_request_id400
+request_id noto'g'ri.
+busy409
+Tizim band. Bir necha soniyadan keyin urinib ko'ring.
+provider_error502
+Buyurtmani bajarib bo'lmadi. Pul to'liq qaytarilgan.
+service_unavailable503
+Xizmat vaqtincha ishlamayapti. Keyinroq urinib ko'ring.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+Sotib olingan raqamga kelgan Telegram kirish kodini qaytaradi. Har chaqiruvda yangi kod tekshiriladi.
+
+GET yoki POSTaction=number.code
+Parametrlar
+order_idintmajburiy
+number.buy qaytargan buyurtma id si.
+So'rov namunasi
+res = tp_api("number.code", order_id=1538)
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "code": "54321",
+  "password": null,
+  "order": {
+    "id": 1538,
+    "number": "W1538",
+    "request_id": "num-31",
+    "product": "number",
+    "status": "completed",
+    "title": "Telegram akkaunt — USA",
+    "price": 7500,
+    "refunded": 0,
+    "created_at": 1795881600,
+    "updated_at": 1795881640,
+    "country": "US",
+    "country_name": "USA",
+    "phone": "+12025550100",
+    "code": "54321",
+    "password": null
+  }
+}
+Xatolar
+not_found404
+Topilmadi.
+invalid_state409
+Buyurtma bu amal uchun mos holatda emas.
+code_not_ready409
+Kirish kodi hali kelmagan.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+
+NFT giftlar
+12 / 17
+Noyob (NFT) Telegram giftlarini butunlay sotib olish. Har bir gift yagona — sotilgach katalogdan chiqadi.
+
+nft.list — katalog (kolleksiya, qidiruv, narx bo'yicha saralash).
+nft.item — tanlangan giftning jonli holati va aniq narxi.
+nft.buy — sotib olish. Buyurtma processing holatida qabul qilinadi.
+order — yetkazilishini kuzating: step 1 → 4, yakunda completed. Odatda bir necha daqiqa.
+1
+Buyurtma qabul qilindi.
+2
+Gift sotib olinmoqda.
+3
+Gift sotib olindi, qabul qiluvchiga yuborilmoqda.
+4
+Yetkazildi.
+Rasmlar (image) bizning serverimizdan beriladi. Ularni o'z serveringizda keshlab oling — bitta manzildan daqiqasiga juda ko'p rasm so'ralsa, vaqtincha 429 qaytadi.
+Amallar
+Sotuvdagi NFT giftlar, sahifalab.
+
+GET yoki POSTaction=nft.list
+Parametrlar
+collectionstringixtiyoriy
+Kolleksiya (nft.collections dagi id).
+searchstringixtiyoriy
+Nom yoki raqam bo'yicha qidiruv.
+sortstringixtiyoriy
+price_asc (standart) | price_desc | number_asc | name_asc | new
+max_priceintixtiyoriy
+Shu narxgacha bo'lganlar.
+pageintixtiyoriy
+Sahifa (1 dan).
+limitintixtiyoriy
+Sahifadagi yozuvlar: 1–100 (standart 50).
+So'rov namunasi
+res = tp_api(
+    "nft.list",
+    collection="plush-pepe",
+    sort="price_asc",
+    limit=2,
+)
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "items": [
+    {
+      "id": "plush-pepe-1001",
+      "name": "Plush Pepe #1001",
+      "collection": "Plush Pepe",
+      "collection_id": "plush-pepe",
+      "num": 1001,
+      "price": 111700,
+      "image": "https://trafikplus.uz/web_app/i/08705cdd9cb9700c6152.jpg"
+    },
+    {
+      "id": "plush-pepe-1002",
+      "name": "Plush Pepe #1002",
+      "collection": "Plush Pepe",
+      "collection_id": "plush-pepe",
+      "num": 1002,
+      "price": 113300,
+      "image": "https://trafikplus.uz/web_app/i/da61a3f67c03dfc6d478.jpg"
+    }
+  ],
+  "total": 14,
+  "page": 1,
+  "pages": 7,
+  "limit": 2,
+  "ready": true,
+  "sale_open": true
+}
+Xatolar
+invalid_param400
+Parametr qiymati noto'g'ri.
+product_disabled403
+Bu mahsulot API orqali sotilmaydi.
+product_unavailable503
+Mahsulot vaqtincha mavjud emas.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+ready: false — katalog hali yuklanmoqda (birozdan so'ng qayta so'rang). sale_open: false — sotuv vaqtincha to'xtatilgan, katalogni ko'rish mumkin.
+Kolleksiyalar, har biridagi giftlar soni va eng arzon narx.
+
+GET yoki POSTaction=nft.collections
+Parametrlar
+Qo'shimcha parametr talab qilinmaydi.
+
+So'rov namunasi
+res = tp_api("nft.collections")
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "collections": [
+    {
+      "id": "plush-pepe",
+      "name": "Plush Pepe",
+      "count": 14,
+      "min_price": 111700,
+      "image": "https://trafikplus.uz/web_app/i/9485256f6f428eb3765f.jpg"
+    },
+    {
+      "id": "lol-pop",
+      "name": "Lol Pop",
+      "count": 14,
+      "min_price": 221700,
+      "image": "https://trafikplus.uz/web_app/i/e51d6b678aaa03676a4d.jpg"
+    }
+  ],
+  "total": 28,
+  "min_price": 111700,
+  "max_price": 242700
+}
+Xatolar
+product_disabled403
+Bu mahsulot API orqali sotilmaydi.
+product_unavailable503
+Mahsulot vaqtincha mavjud emas.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+Giftning hozirgi holati va narxi. available: false — sotilgan yoki band. checked: true — holat shu so'rovda jonli tekshirildi.
+
+GET yoki POSTaction=nft.item
+Parametrlar
+idstringmajburiy
+Gift id si (nft.list dagi).
+So'rov namunasi
+res = tp_api("nft.item", id="plush-pepe-1001")
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "item": {
+    "id": "plush-pepe-1001",
+    "name": "Plush Pepe #1001",
+    "collection": "Plush Pepe",
+    "collection_id": "plush-pepe",
+    "num": 1001,
+    "price": 111700,
+    "image": "https://trafikplus.uz/web_app/i/08705cdd9cb9700c6152.jpg",
+    "image_large": "https://trafikplus.uz/web_app/i/1f76392ae5e8cd5343ca.jpg",
+    "available": true,
+    "checked": true
+  },
+  "sale_open": true
+}
+Xatolar
+invalid_param400
+Parametr qiymati noto'g'ri.
+not_found404
+Topilmadi.
+product_disabled403
+Bu mahsulot API orqali sotilmaydi.
+product_unavailable503
+Mahsulot vaqtincha mavjud emas.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+Giftni sotib olib, qabul qiluvchiga yuboradi. Narx xarid paytida jonli tekshiriladi — max_price yuborish tavsiya etiladi.
+
+faqat POSTaction=nft.buy
+Parametrlar
+idstringmajburiy
+Gift id si.
+recipientstringmajburiy
+Qabul qiluvchi username: 4–32 belgi, harf bilan boshlanadi.
+max_priceintixtiyoriy
+Narx shu summadan yuqori bo'lsa xarid bajarilmaydi (price_changed). 0 yoki yuborilmasa — cheklanmaydi.
+request_idstringixtiyoriy
+Takrorlanmas so'rov belgisi (1–36 belgi). Juda tavsiya etiladi — «Xarid xavfsizligi» bo'limiga qarang.
+So'rov namunasi
+res = tp_api(
+    "nft.buy",
+    id="plush-pepe-1001",
+    recipient="durov",
+    max_price=120000,
+    request_id="nft-9001",
+)
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "order": {
+    "id": 1540,
+    "number": "W1540",
+    "request_id": "nft-9001",
+    "product": "nft",
+    "status": "processing",
+    "title": "Plush Pepe #1001",
+    "price": 111700,
+    "refunded": 0,
+    "created_at": 1795881600,
+    "updated_at": 1795881600,
+    "item_id": "plush-pepe-1001",
+    "name": "Plush Pepe #1001",
+    "collection": "Plush Pepe",
+    "num": 1001,
+    "image": "https://trafikplus.uz/web_app/i/08705cdd9cb9700c6152.jpg",
+    "recipient": "durov",
+    "step": 1
+  },
+  "balance": 4528300
+}
+Buyurtmaning qo'shimcha maydonlari
+item_idstring
+Gift id si.
+namestring
+Nomi.
+collectionstring
+Kolleksiya.
+numint | null
+Gift raqami.
+imagestring
+Rasm manzili.
+recipientstring
+Qabul qiluvchi.
+stepint
+Bosqich: 1–4.
+Xatolar
+invalid_param400
+Parametr qiymati noto'g'ri.
+invalid_recipient400
+Username noto'g'ri.
+sold_out409
+Mahsulot tugagan yoki band.
+sale_paused503
+Sotuv vaqtincha to'xtatilgan.
+insufficient_balance402
+Balans yetarli emas.
+price_changed409
+Narx siz ko'rsatgan chegaradan (max_price) yuqori.
+duplicate_request409
+Bu request_id boshqa parametrlar bilan ishlatilgan.
+invalid_request_id400
+request_id noto'g'ri.
+busy409
+Tizim band. Bir necha soniyadan keyin urinib ko'ring.
+provider_error502
+Buyurtmani bajarib bo'lmadi. Pul to'liq qaytarilgan.
+service_unavailable503
+Xizmat vaqtincha ishlamayapti. Keyinroq urinib ko'ring.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+
+NFT ijara
+13 / 17
+NFT gift yoki NFT username'ni kunlik ijaraga olish. Ijaraga olingan mahsulot mijozning Fragment akkauntiga ulanadi va muddat tugaguncha uning profilida turadi.
+
+rent.list / rent.item — katalog va mahsulotning jonli holati.
+rent.price — tanlangan kunlar uchun aniq narx.
+rent.create — ijarani rasmiylashtirish. Buyurtma processing, 1–2 daqiqada active bo'ladi (order bilan kuzating).
+rent.connect — mahsulotni mijozning Fragment akkauntiga ulash (pastga qarang).
+rent.extend — kerak bo'lsa muddatni uzaytirish.
+Ulash havolasi qanday olinadi
+Mijoz fragment.com saytini ochib, Telegram akkaunti bilan kiradi.
+«Connect TON» tugmasini bosadi. Hamyon tanlamaydi — QR kod yonidagi «Copy Link» orqali havolani nusxalaydi.
+tc://… bilan boshlanadigan shu havolani sizga yuboradi, siz uni rent.connect amaliga uzatasiz.
+Ulash havolasi bir necha daqiqa amal qiladi. invalid_link qaytsa — mijozdan yangi havola so'rang.
+Amallar
+Ijaraga beriladigan mahsulotlar. price_per_day — kunlik narx (taxminiy; aniq summa rent.price da).
+
+GET yoki POSTaction=rent.list
+Parametrlar
+categorystringixtiyoriy
+gift | username
+collectionstringixtiyoriy
+Kolleksiya (rent.collections dagi id).
+searchstringixtiyoriy
+Nom yoki raqam bo'yicha qidiruv.
+sortstringixtiyoriy
+new (standart) | price_asc | price_desc | number_asc | name_asc
+max_priceintixtiyoriy
+Kunlik narxi shu summagacha bo'lganlar.
+pageintixtiyoriy
+Sahifa (1 dan).
+limitintixtiyoriy
+Sahifadagi yozuvlar: 1–100 (standart 50).
+So'rov namunasi
+res = tp_api(
+    "rent.list",
+    category="gift",
+    sort="price_asc",
+    limit=2,
+)
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "items": [
+    {
+      "id": 63001,
+      "name": "Lol Pop #119301",
+      "collection": "Lol Pop",
+      "collection_id": "Lol Pop",
+      "num": 119301,
+      "category": "gift",
+      "price_per_day": 1200,
+      "min_days": 1,
+      "max_days": 90,
+      "image": "https://trafikplus.uz/web_app/i/8ca8fdfa297f7dadfc6d.jpg"
+    },
+    {
+      "id": 63002,
+      "name": "Lol Pop #119302",
+      "collection": "Lol Pop",
+      "collection_id": "Lol Pop",
+      "num": 119302,
+      "category": "gift",
+      "price_per_day": 1300,
+      "min_days": 1,
+      "max_days": 90,
+      "image": "https://trafikplus.uz/web_app/i/3f0c5a9d17e2b8a46c11.jpg"
+    }
+  ],
+  "total": 30,
+  "page": 1,
+  "pages": 15,
+  "limit": 2,
+  "ready": true,
+  "categories": [
+    "gift",
+    "username"
+  ]
+}
+Xatolar
+invalid_param400
+Parametr qiymati noto'g'ri.
+product_disabled403
+Bu mahsulot API orqali sotilmaydi.
+product_unavailable503
+Mahsulot vaqtincha mavjud emas.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+Tanlangan turdagi kolleksiyalar va turlar bo'yicha mahsulotlar soni.
+
+GET yoki POSTaction=rent.collections
+Parametrlar
+categorystringixtiyoriy
+gift | username (yuborilmasa — birinchi yoqilgan tur).
+So'rov namunasi
+res = tp_api("rent.collections", category="gift")
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "category": "gift",
+  "collections": [
+    {
+      "id": "Lol Pop",
+      "name": "Lol Pop",
+      "count": 30,
+      "min_price": 1200,
+      "image": ""
+    }
+  ],
+  "total": 30,
+  "min_price": 1200,
+  "max_price": 2800,
+  "categories": [
+    {
+      "category": "gift",
+      "count": 30
+    },
+    {
+      "category": "username",
+      "count": 8
+    }
+  ]
+}
+Xatolar
+invalid_param400
+Parametr qiymati noto'g'ri.
+product_disabled403
+Bu mahsulot API orqali sotilmaydi.
+product_unavailable503
+Mahsulot vaqtincha mavjud emas.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+Mahsulotning hozirgi holati, xususiyatlari va ruxsat etilgan kunlar oralig'i.
+
+GET yoki POSTaction=rent.item
+Parametrlar
+idintmajburiy
+Mahsulot id si.
+So'rov namunasi
+res = tp_api("rent.item", id=63001)
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "item": {
+    "id": 63001,
+    "name": "Lol Pop #119301",
+    "collection": "Lol Pop",
+    "collection_id": "Lol Pop",
+    "num": 119301,
+    "category": "gift",
+    "price_per_day": 1200,
+    "min_days": 1,
+    "max_days": 90,
+    "image": "https://trafikplus.uz/web_app/i/8ca8fdfa297f7dadfc6d.jpg",
+    "attributes": [
+      {
+        "name": "Model",
+        "value": "Candy Stripe"
+      },
+      {
+        "name": "Backdrop",
+        "value": "Blue"
+      },
+      {
+        "name": "Symbol",
+        "value": "Star"
+      }
+    ],
+    "available": true,
+    "checked": true
+  }
+}
+Xatolar
+invalid_param400
+Parametr qiymati noto'g'ri.
+not_found404
+Topilmadi.
+product_disabled403
+Bu mahsulot API orqali sotilmaydi.
+product_unavailable503
+Mahsulot vaqtincha mavjud emas.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+Yangi ijara (id + days) yoki uzaytirish (order_id + days) uchun aniq summa. Pul yechilmaydi.
+
+GET yoki POSTaction=rent.price
+Parametrlar
+idintixtiyoriy
+Mahsulot id si — yangi ijara uchun.
+order_idintixtiyoriy
+Ijara buyurtmasi — uzaytirish narxi uchun.
+daysintmajburiy
+Kunlar soni (mahsulotning min_days … max_days oralig'ida; uzaytirishda 1–90).
+So'rov namunasi
+res = tp_api("rent.price", id=63001, days=7)
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "id": 63001,
+  "days": 7,
+  "price": 8200,
+  "currency": "UZS"
+}
+Uzaytirish narxi (order_id bilan)
+{
+  "ok": true,
+  "order_id": 1541,
+  "days": 3,
+  "price": 3500,
+  "currency": "UZS"
+}
+Xatolar
+missing_param400
+Majburiy parametr yuborilmadi.
+invalid_days400
+Kunlar soni ruxsat etilgan oraliqda emas.
+not_found404
+Topilmadi.
+sold_out409
+Mahsulot tugagan yoki band.
+invalid_state409
+Buyurtma bu amal uchun mos holatda emas.
+busy409
+Tizim band. Bir necha soniyadan keyin urinib ko'ring.
+service_unavailable503
+Xizmat vaqtincha ishlamayapti. Keyinroq urinib ko'ring.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+Ijarani rasmiylashtiradi. Narx so'rov paytida qayta hisoblanadi — rent.price qaytargan summani max_price sifatida yuboring.
+
+faqat POSTaction=rent.create
+Parametrlar
+idintmajburiy
+Mahsulot id si.
+daysintmajburiy
+Kunlar soni.
+max_priceintixtiyoriy
+Narx shu summadan yuqori bo'lsa xarid bajarilmaydi (price_changed). 0 yoki yuborilmasa — cheklanmaydi.
+request_idstringixtiyoriy
+Takrorlanmas so'rov belgisi (1–36 belgi). Juda tavsiya etiladi — «Xarid xavfsizligi» bo'limiga qarang.
+So'rov namunasi
+res = tp_api(
+    "rent.create",
+    id=63001,
+    days=7,
+    max_price=8200,
+    request_id="rent-501",
+)
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "order": {
+    "id": 1541,
+    "number": "W1541",
+    "request_id": "rent-501",
+    "product": "rent",
+    "status": "processing",
+    "title": "Lol Pop #119301",
+    "price": 8200,
+    "refunded": 0,
+    "created_at": 1795881600,
+    "updated_at": 1795881600,
+    "item_id": 63001,
+    "category": "gift",
+    "name": "Lol Pop #119301",
+    "collection": "Lol Pop",
+    "num": 119301,
+    "image": "https://trafikplus.uz/web_app/i/8ca8fdfa297f7dadfc6d.jpg",
+    "days": 7,
+    "start_at": null,
+    "end_at": null,
+    "seconds_left": 0,
+    "connected": false,
+    "extending": false,
+    "paid_total": 8200,
+    "extensions": [],
+    "can_extend": false
+  },
+  "balance": 4520100
+}
+Faollashgandan keyin (order amali)
+{
+  "ok": true,
+  "order": {
+    "id": 1541,
+    "number": "W1541",
+    "request_id": "rent-501",
+    "product": "rent",
+    "status": "active",
+    "title": "Lol Pop #119301",
+    "price": 8200,
+    "refunded": 0,
+    "created_at": 1795881600,
+    "updated_at": 1795881675,
+    "item_id": 63001,
+    "category": "gift",
+    "name": "Lol Pop #119301",
+    "collection": "Lol Pop",
+    "num": 119301,
+    "image": "https://trafikplus.uz/web_app/i/8ca8fdfa297f7dadfc6d.jpg",
+    "days": 7,
+    "start_at": 1795881670,
+    "end_at": 1796486470,
+    "seconds_left": 604795,
+    "connected": false,
+    "extending": false,
+    "paid_total": 8200,
+    "extensions": [],
+    "can_extend": true
+  }
+}
+Buyurtmaning qo'shimcha maydonlari
+item_idint
+Mahsulot id si.
+categorystring
+gift | username.
+namestring
+Nomi.
+collectionstring
+Kolleksiya.
+numint | null
+Gift raqami.
+imagestring
+Rasm manzili.
+daysint
+Jami ijara kunlari (uzaytirishlar bilan).
+start_atint | null
+Boshlangan vaqt.
+end_atint | null
+Tugash vaqti.
+seconds_leftint
+Qolgan soniyalar (faol ijarada).
+connectedbool
+Fragment akkauntiga ulanganmi.
+extendingbool
+Uzaytirish tasdiqlanmoqda.
+paid_totalint
+Jami to'langan (ijara + bajarilgan uzaytirishlar).
+extensionsarray
+Uzaytirishlar: id, request_id, days, price, status (processing | completed | failed), created_at.
+can_extendbool
+Hozir uzaytirish mumkinmi.
+Xatolar
+invalid_days400
+Kunlar soni ruxsat etilgan oraliqda emas.
+sold_out409
+Mahsulot tugagan yoki band.
+insufficient_balance402
+Balans yetarli emas.
+price_changed409
+Narx siz ko'rsatgan chegaradan (max_price) yuqori.
+duplicate_request409
+Bu request_id boshqa parametrlar bilan ishlatilgan.
+invalid_request_id400
+request_id noto'g'ri.
+busy409
+Tizim band. Bir necha soniyadan keyin urinib ko'ring.
+provider_error502
+Buyurtmani bajarib bo'lmadi. Pul to'liq qaytarilgan.
+service_unavailable503
+Xizmat vaqtincha ishlamayapti. Keyinroq urinib ko'ring.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+Faol ijaraga kun qo'shadi. Javobda extending: true keladi; 1–2 daqiqada days va end_at yangilanadi, uzaytirish holati completed bo'ladi. Tasdiqlanmasa — uzaytirish failed, puli qaytadi, ijara avvalgi muddatida davom etadi.
+
+faqat POSTaction=rent.extend
+Parametrlar
+order_idintmajburiy
+Ijara buyurtmasi.
+daysintmajburiy
+Qo'shiladigan kunlar: 1–90.
+max_priceintixtiyoriy
+Narx shu summadan yuqori bo'lsa xarid bajarilmaydi (price_changed). 0 yoki yuborilmasa — cheklanmaydi.
+request_idstringixtiyoriy
+Takrorlanmas so'rov belgisi (1–36 belgi). Juda tavsiya etiladi — «Xarid xavfsizligi» bo'limiga qarang.
+So'rov namunasi
+res = tp_api(
+    "rent.extend",
+    order_id=1541,
+    days=3,
+    max_price=3500,
+    request_id="ext-502",
+)
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "order": {
+    "id": 1541,
+    "number": "W1541",
+    "request_id": "rent-501",
+    "product": "rent",
+    "status": "active",
+    "title": "Lol Pop #119301",
+    "price": 8200,
+    "refunded": 0,
+    "created_at": 1795881600,
+    "updated_at": 1795881675,
+    "item_id": 63001,
+    "category": "gift",
+    "name": "Lol Pop #119301",
+    "collection": "Lol Pop",
+    "num": 119301,
+    "image": "https://trafikplus.uz/web_app/i/8ca8fdfa297f7dadfc6d.jpg",
+    "days": 7,
+    "start_at": 1795881670,
+    "end_at": 1796486470,
+    "seconds_left": 604795,
+    "connected": true,
+    "extending": true,
+    "paid_total": 8200,
+    "extensions": [
+      {
+        "id": 88,
+        "request_id": "ext-502",
+        "days": 3,
+        "price": 3500,
+        "status": "processing",
+        "created_at": 1795885200
+      }
+    ],
+    "can_extend": false
+  },
+  "balance": 4516600
+}
+Xatolar
+not_found404
+Topilmadi.
+invalid_days400
+Kunlar soni ruxsat etilgan oraliqda emas.
+invalid_state409
+Buyurtma bu amal uchun mos holatda emas.
+insufficient_balance402
+Balans yetarli emas.
+price_changed409
+Narx siz ko'rsatgan chegaradan (max_price) yuqori.
+duplicate_request409
+Bu request_id boshqa parametrlar bilan ishlatilgan.
+invalid_request_id400
+request_id noto'g'ri.
+busy409
+Tizim band. Bir necha soniyadan keyin urinib ko'ring.
+provider_error502
+Buyurtmani bajarib bo'lmadi. Pul to'liq qaytarilgan.
+service_unavailable503
+Xizmat vaqtincha ishlamayapti. Keyinroq urinib ko'ring.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+Tugashiga 6 daqiqadan kam qolgan ijarani uzaytirib bo'lmaydi. Bir vaqtda faqat bitta uzaytirish tasdiqlanadi (can_extend maydoniga qarang).
+Faol ijaradagi mahsulotni mijozning Fragment akkauntiga ulaydi. Boshqa akkauntga qayta ulash uchun yangi havola bilan yana chaqiring.
+
+faqat POSTaction=rent.connect
+Parametrlar
+order_idintmajburiy
+Ijara buyurtmasi (active holatida bo'lishi kerak).
+linkstringmajburiy
+Fragment'dan nusxalangan TON Connect havolasi (tc://…).
+So'rov namunasi
+res = tp_api(
+    "rent.connect",
+    order_id=1541,
+    link="tc://?v=2&id=4f9a1c0e7b2d…&r=…",
+)
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "order": {
+    "id": 1541,
+    "number": "W1541",
+    "request_id": "rent-501",
+    "product": "rent",
+    "status": "active",
+    "title": "Lol Pop #119301",
+    "price": 8200,
+    "refunded": 0,
+    "created_at": 1795881600,
+    "updated_at": 1795881675,
+    "item_id": 63001,
+    "category": "gift",
+    "name": "Lol Pop #119301",
+    "collection": "Lol Pop",
+    "num": 119301,
+    "image": "https://trafikplus.uz/web_app/i/8ca8fdfa297f7dadfc6d.jpg",
+    "days": 7,
+    "start_at": 1795881670,
+    "end_at": 1796486470,
+    "seconds_left": 604795,
+    "connected": true,
+    "extending": false,
+    "paid_total": 8200,
+    "extensions": [],
+    "can_extend": true
+  },
+  "balance": 4520100
+}
+Xatolar
+missing_param400
+Majburiy parametr yuborilmadi.
+not_found404
+Topilmadi.
+invalid_state409
+Buyurtma bu amal uchun mos holatda emas.
+invalid_link400
+Havola noto'g'ri yoki eskirgan.
+rate_limited429
+So'rovlar limiti oshdi. Birozdan keyin urinib ko'ring.
+service_unavailable503
+Xizmat vaqtincha ishlamayapti. Keyinroq urinib ko'ring.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+
+Buyurtmalar
+14 / 17
+Buyurtmaning joriy holati. order_id yoki request_id dan biri yuboriladi. Faqat API orqali berilgan o'z buyurtmalaringiz ko'rinadi.
+
+GET yoki POSTaction=order
+Parametrlar
+order_idintixtiyoriy
+Buyurtma raqami (1532 yoki W1532).
+request_idstringixtiyoriy
+Xarid so'rovida yuborgan request_id (uzaytirish so'rovining request_id si ham bo'lishi mumkin — tegishli ijara qaytadi).
+So'rov namunasi
+res = tp_api("order", request_id="ord-10293")
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "order": {
+    "id": 1532,
+    "number": "W1532",
+    "request_id": "ord-10293",
+    "product": "stars",
+    "status": "completed",
+    "title": "500 Stars",
+    "price": 140000,
+    "refunded": 0,
+    "created_at": 1795881600,
+    "updated_at": 1795881609,
+    "username": "durov",
+    "amount": 500
+  }
+}
+Xatolar
+missing_param400
+Majburiy parametr yuborilmadi.
+invalid_param400
+Parametr qiymati noto'g'ri.
+invalid_request_id400
+request_id noto'g'ri.
+not_found404
+Topilmadi.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+API orqali berilgan buyurtmalaringiz, eng yangisi birinchi.
+
+GET yoki POSTaction=orders
+Parametrlar
+productstringixtiyoriy
+Faqat shu mahsulot: stars, post_stars, premium, gift, donat, number, nft, rent.
+statusstringixtiyoriy
+processing | active | completed | finished | failed | checking
+pageintixtiyoriy
+Sahifa (1 dan).
+limitintixtiyoriy
+Sahifadagi yozuvlar: 1–100 (standart 20).
+So'rov namunasi
+res = tp_api("orders", product="stars", limit=2)
+tp_api() — «Tayyor kod» bo'limidagi tayyor funksiya.
+
+Javob namunasi
+200 OK
+{
+  "ok": true,
+  "orders": [
+    {
+      "id": 1532,
+      "number": "W1532",
+      "request_id": "ord-10293",
+      "product": "stars",
+      "status": "completed",
+      "title": "500 Stars",
+      "price": 140000,
+      "refunded": 0,
+      "created_at": 1795881600,
+      "updated_at": 1795881609,
+      "username": "durov",
+      "amount": 500
+    },
+    {
+      "id": 1520,
+      "number": "W1520",
+      "request_id": null,
+      "product": "stars",
+      "status": "completed",
+      "title": "100 Stars",
+      "price": 28000,
+      "refunded": 0,
+      "created_at": 1795878000,
+      "updated_at": 1795878010,
+      "username": "durov",
+      "amount": 100
+    }
+  ],
+  "total": 57,
+  "page": 1,
+  "pages": 29,
+  "limit": 2
+}
+Xatolar
+invalid_param400
+Parametr qiymati noto'g'ri.
+Kalit, limit va so'rov tuzilishiga oid umumiy xatolar — «Xatoliklar» bo'limida.
+
+Ro'yxatda ijara buyurtmalari qisqa ko'rinishda keladi (extensions, paid_total, can_extend — faqat order amalida).
+
+
+Xatoliklar
+15 / 17
+Xato bo'lsa ok: false qaytadi. error — o'zgarmas kod, message — izoh.
+
+Parametr xatosi
+{
+  "ok": false,
+  "error": "missing_param",
+  "message": "Majburiy parametr yuborilmadi: username",
+  "param": "username"
+}
+Balans yetmaydi
+{
+  "ok": false,
+  "error": "insufficient_balance",
+  "message": "Balans yetarli emas.",
+  "balance": 96000,
+  "price": 140000,
+  "shortage": 44000
+}
+Pul yechilgan va to'liq qaytarilgan
+{
+  "ok": false,
+  "error": "recipient_not_found",
+  "message": "Bunday username topilmadi.",
+  "order_id": 1533,
+  "refunded": true
+}
+Xatoga qarab harakat
+400, 401, 403, 404, 405
+Pul yechilmagan.
+Nima qilish kerak: So'rovni tuzating (parametr, kalit, usul).
+402 insufficient_balance
+Pul yechilmagan.
+Nima qilish kerak: Botda balansni to'ldiring.
+409 price_changed
+Pul yechilmagan.
+Nima qilish kerak: Javobdagi yangi price ni mijozga ko'rsatib, qayta tasdiqlating.
+409 busy
+Pul yechilmagan.
+Nima qilish kerak: Bir necha soniyadan keyin o'sha request_id bilan qayta yuboring.
+429
+Pul yechilmagan.
+Nima qilish kerak: Retry-After soniyadan keyin qayta yuboring.
+"refunded": true bilan kelgan xato
+Pul yechilgan va to'liq qaytarilgan.
+Nima qilish kerak: Sababni bartaraf etib, yangi request_id bilan urinish mumkin.
+500 yoki javob kelmadi
+Pul holati noma'lum.
+Nima qilish kerak: order amali bilan request_id orqali tekshiring («Xarid xavfsizligi» bo'limi).
+Kalit va ruxsat
+missing_key401
+API kalit yuborilmadi.
+So'rovda kalit yo'q. Kalitni X-API-Key sarlavhasida yuboring.
+invalid_key401
+API kalit noto'g'ri yoki bekor qilingan.
+Kalit xato yozilgan, yangilangan (eski kalit o'chadi) yoki o'chirilgan.
+access_denied403
+Sizga Hamkorlik API dan foydalanishga ruxsat berilmagan.
+Admin ruxsat bermagan yoki ruxsatni olib qo'ygan. Bunday hisobdan kelgan hech bir so'rov bajarilmaydi.
+account_blocked403
+Hisobingiz bloklangan.
+Botdagi hisob bloklangan. Admin bilan bog'laning.
+api_disabled503
+Hamkorlik API vaqtincha o'chirilgan.
+Admin API ni vaqtincha to'xtatgan. Keyinroq qayta urinib ko'ring.
+maintenance503
+Texnik ishlar olib borilmoqda. Keyinroq urinib ko'ring.
+Botda texnik ishlar rejimi yoqilgan.
+too_many_attempts429
+Juda ko'p noto'g'ri urinish. Birozdan keyin urinib ko'ring.
+Bitta IP manzildan qisqa vaqt ichida juda ko'p noto'g'ri kalit yuborilgan. 5 daqiqagacha kuting.
+rate_limited429
+So'rovlar limiti oshdi. Birozdan keyin urinib ko'ring.
+Daqiqalik limitdan oshdingiz. Javobdagi Retry-After sarlavhasida kutish vaqti (soniya) keladi.
+So'rov tuzilishi
+method_not_allowed405
+Bu amal uchun so'rov usuli noto'g'ri.
+Xarid va o'zgartirish amallari faqat POST orqali qabul qilinadi. Boshqa amallar GET yoki POST.
+bad_request400
+So'rov noto'g'ri tuzilgan.
+Tana JSON obyekt yoki oddiy forma (application/x-www-form-urlencoded) bo'lishi kerak.
+too_large413
+So'rov juda katta.
+So'rov hajmi 64 KB dan oshmasligi kerak.
+unknown_action400
+Noma'lum amal.
+«action» parametri yuborilmagan yoki bunday amal yo'q.
+missing_param400
+Majburiy parametr yuborilmadi.
+Javobdagi «param» maydonida qaysi parametr yetishmayotgani ko'rsatiladi.
+invalid_param400
+Parametr qiymati noto'g'ri.
+Javobdagi «param» maydonida qaysi parametr xato ekani ko'rsatiladi.
+invalid_request_id400
+request_id noto'g'ri.
+1–36 belgi; faqat lotin harflari, raqamlar va - _ . : belgilari.
+Mahsulot
+product_disabled403
+Bu mahsulot API orqali sotilmaydi.
+Admin shu mahsulotni API uchun o'chirib qo'ygan.
+product_unavailable503
+Mahsulot vaqtincha mavjud emas.
+Bo'lim vaqtincha ishlamayapti yoki mahsulot sotuvdan olingan. Pul yechilmagan.
+not_found404
+Topilmadi.
+Bunday buyurtma, mahsulot, paket, gift yoki davlat yo'q (yoki u sizga tegishli emas).
+sold_out409
+Mahsulot tugagan yoki band.
+Mahsulot sotilib bo'lgan / boshqa xaridor band qilgan. Pul yechilmagan yoki to'liq qaytarilgan.
+sale_paused503
+Sotuv vaqtincha to'xtatilgan.
+NFT giftlar sotuvi vaqtincha to'xtatilgan. Keyinroq urinib ko'ring.
+Xarid
+invalid_recipient400
+Username noto'g'ri.
+Username 4–32 belgi: lotin harflari, raqamlar va _ . «@durov», «durov» yoki «t.me/durov» ko'rinishida yuborish mumkin.
+recipient_not_found422
+Bunday username topilmadi.
+Telegramda bunday foydalanuvchi yo'q yoki unga yuborib bo'lmaydi. Pul to'liq qaytarilgan.
+invalid_amount400
+Stars miqdori ruxsat etilgan oraliqda emas.
+Javobdagi «min» va «max» maydonlarida ruxsat etilgan oraliq keladi.
+invalid_months400
+Premium muddati noto'g'ri.
+Faqat 3, 6 yoki 12 oy.
+invalid_post_link400
+Post havolasi noto'g'ri.
+Havola https://t.me/kanal/123 ko'rinishida bo'lishi kerak.
+post_not_found422
+Post topilmadi.
+Havoladagi post mavjud emas yoki unga Stars yuborib bo'lmaydi. Pul to'liq qaytarilgan.
+comment_rejected422
+Izoh matni qabul qilinmadi.
+Izohni qisqartiring yoki izohsiz yuboring. Pul to'liq qaytarilgan.
+invalid_player_id400
+O'yinchi ID noto'g'ri.
+Faqat raqamlar, 4–20 xona. ID o'yinda mavjud bo'lishi kerak.
+invalid_days400
+Kunlar soni ruxsat etilgan oraliqda emas.
+Javobdagi «min» va «max» maydonlarida shu mahsulot uchun ruxsat etilgan kunlar keladi.
+invalid_link400
+Havola noto'g'ri yoki eskirgan.
+Fragment'dagi «Connect TON» oynasidan «Copy Link» orqali olingan, tc:// bilan boshlanadigan havola kerak.
+price_changed409
+Narx siz ko'rsatgan chegaradan (max_price) yuqori.
+Javobdagi «price» maydonida joriy narx keladi. Pul yechilmagan.
+insufficient_balance402
+Balans yetarli emas.
+Javobda «balance», «price» va «shortage» (yetmayotgan summa) keladi. Botda balansni to'ldiring.
+duplicate_request409
+Bu request_id boshqa parametrlar bilan ishlatilgan.
+Har bir yangi xarid uchun yangi request_id yarating. Javobdagi «order_id» — shu request_id bilan avval yaratilgan buyurtma.
+busy409
+Tizim band. Bir necha soniyadan keyin urinib ko'ring.
+Avvalgi xaridingiz hali bajarilmoqda yoki tizim vaqtincha band. Pul yechilmagan — bir necha soniyadan keyin AYNAN o'sha request_id bilan qayta yuboring.
+Buyurtma holati
+invalid_state409
+Buyurtma bu amal uchun mos holatda emas.
+Masalan: faol bo'lmagan ijarani uzaytirish yoki ulash, avvalgi uzaytirish hali tasdiqlanmagan.
+code_not_ready409
+Kirish kodi hali kelmagan.
+Avval Nicegram, iMe yoki Plus Messenger ilovasida shu raqam bilan kirish so'rovini yuboring, so'ng bir necha soniyadan keyin qayta so'rang.
+delivery_failed
+Buyurtma yetkazilmadi — pul to'liq qaytarilgan.
+Faqat buyurtma ichidagi «error.code» sifatida keladi: buyurtma qabul qilingan, lekin keyin bajarilmagan.
+cancelled
+Buyurtma bekor qilingan — pul to'liq qaytarilgan.
+Faqat buyurtma ichidagi «error.code» sifatida keladi: buyurtmani admin bekor qilgan.
+unconfirmed
+Natija hali tasdiqlanmagan — buyurtma tekshirilmoqda.
+Faqat «checking» holatidagi buyurtmada keladi. Yakuniy holatni «order» amali bilan kuzating.
+Server
+provider_error502
+Buyurtmani bajarib bo'lmadi. Pul to'liq qaytarilgan.
+Yetkazib berishda xatolik. Pul balansga qaytarilgan — keyinroq YANGI request_id bilan urinib ko'rish mumkin.
+service_unavailable503
+Xizmat vaqtincha ishlamayapti. Keyinroq urinib ko'ring.
+Bo'lim vaqtincha ishlamayapti. Pul yechilmagan yoki to'liq qaytarilgan.
+server_error500
+Ichki xatolik. Keyinroq urinib ko'ring.
+Kutilmagan xatolik. Xarid so'rovi bo'lsa — buyurtma holatini «order» amali (request_id bilan) orqali tekshiring.
+
+
+Limitlar
+16 / 17
+Barcha so'rovlar (bitta kalit)
+120 ta / daqiqa
+Xarid amallari (*.buy, rent.create, rent.extend, rent.connect)
+30 ta / daqiqa
+Jonli tekshiruvlar (nft.item, rent.item, rent.price, number.code)
+30 ta / daqiqa
+Bir vaqtda bajarilayotgan xaridlar (Stars, Premium, gift, donat, nomer)
+5 ta
+So'rov hajmi
+64 KB
+Ro'yxat sahifasi (limit)
+1–100
+Limit oshsa 429 va rate_limited qaytadi; Retry-After sarlavhasida necha soniyadan keyin qayta urinish mumkinligi ko'rsatiladi. Bir vaqtda juda ko'p xarid yuborilsa — busy (409): bir necha soniyadan keyin o'sha request_id bilan qayta yuboring.
+
+Tavsiyalar
+Kataloglarni (nft.list, rent.list, gift.list …) har mijoz so'rovida emas, o'z tomoningizda keshlab ishlating (masalan, 1–2 daqiqada bir yangilang).
+Xariddan oldin narxni yangilang (price, nft.item, rent.price) va max_price yuboring.
+processing buyurtmani 3–10 soniyada bir martadan ko'p tekshirmang.
+Rasmlarni o'z serveringizga yuklab oling.
+
+
+Tayyor kod
+17 / 17
+Quyidagi funksiyalarni nusxalab, manzil va kalitni o'zingiznikiga almashtirsangiz bas. Namunalarda xaridning xavfsiz tartibi ham ko'rsatilgan: request_id, javob kelmaganda tekshirish, holatlarni ajratish.
+
+PHP
+<?php
+// Hamkorlik API — sodda mijoz (PHP 7.4+, cURL)
+const TP_API_URL = 'https://trafikplus.uz/web_app/partner.php';
+const TP_API_KEY = 'tpk_SIZNING_KALITINGIZ';   // faqat serverda saqlang!
+
+function tp_api(string $action, array $params = [], int $timeout = 180): array
+{
+    $ch = curl_init(TP_API_URL);
+    curl_setopt_array($ch, [
+        CURLOPT_POST           => true,
+        CURLOPT_POSTFIELDS     => json_encode(['action' => $action] + $params),
+        CURLOPT_HTTPHEADER     => ['X-API-Key: ' . TP_API_KEY, 'Content-Type: application/json'],
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT        => $timeout,
+    ]);
+    $body = curl_exec($ch);
+    $err  = curl_error($ch);
+
+    if ($body === false) {                       // javob kelmadi — natija NOMA'LUM
+        return ['ok' => false, 'error' => 'network', 'message' => $err];
+    }
+    $json = json_decode($body, true);
+    return is_array($json) ? $json : ['ok' => false, 'error' => 'bad_response', 'message' => 'JSON emas'];
+}
+
+// ── Namuna: xavfsiz Stars xaridi ──────────────────────────────────
+$requestId = 'ord-' . 10293;                     // o'z buyurtmangiz raqami (takrorlanmas)
+
+$res = tp_api('stars.buy', ['username' => 'durov', 'amount' => 500, 'request_id' => $requestId]);
+
+if (!$res['ok'] && in_array($res['error'], ['network', 'bad_response', 'server_error'], true)) {
+    // Natija noma'lum: YANGI request_id bilan qayta sotib olmang — holatni tekshiring
+    $res = tp_api('order', ['request_id' => $requestId], 30);
+    if (!$res['ok'] && $res['error'] === 'not_found') {
+        // So'rov yetib bormagan — O'SHA request_id bilan qayta yuborish xavfsiz
+        $res = tp_api('stars.buy', ['username' => 'durov', 'amount' => 500, 'request_id' => $requestId]);
+    }
+}
+
+if ($res['ok']) {
+    $order = $res['order'];
+    switch ($order['status']) {
+        case 'completed':  echo "Yetkazildi: #{$order['number']}\n"; break;
+        case 'failed':     echo "Bajarilmadi, pul qaytdi: {$order['error']['message']}\n"; break;
+        default:           echo "Jarayonda ({$order['status']}) — order amali bilan kuzating\n";
+    }
+} else {
+    // Aniq rad javobi: pul yechilmagan yoki ("refunded": true) to'liq qaytarilgan
+    echo "Xato [{$res['error']}]: {$res['message']}\n";
+}
+Python
+# Hamkorlik API — sodda mijoz (Python 3, requests)
+import requests
+
+TP_API_URL = "https://trafikplus.uz/web_app/partner.php"
+TP_API_KEY = "tpk_SIZNING_KALITINGIZ"   # faqat serverda saqlang!
+
+
+def tp_api(action, timeout=180, **params):
+    try:
+        r = requests.post(
+            TP_API_URL,
+            json={"action": action, **params},
+            headers={"X-API-Key": TP_API_KEY},
+            timeout=(10, timeout),
+        )
+        return r.json()
+    except requests.RequestException as e:       # javob kelmadi — natija NOMA'LUM
+        return {"ok": False, "error": "network", "message": str(e)}
+    except ValueError:
+        return {"ok": False, "error": "bad_response", "message": "JSON emas"}
+
+
+# ── Namuna: xavfsiz Stars xaridi ──────────────────────────────────
+request_id = "ord-10293"                         # o'z buyurtmangiz raqami (takrorlanmas)
+
+res = tp_api("stars.buy", username="durov", amount=500, request_id=request_id)
+
+if not res["ok"] and res["error"] in ("network", "bad_response", "server_error"):
+    # Natija noma'lum: YANGI request_id bilan qayta sotib olmang — holatni tekshiring
+    res = tp_api("order", timeout=30, request_id=request_id)
+    if not res["ok"] and res["error"] == "not_found":
+        # So'rov yetib bormagan — O'SHA request_id bilan qayta yuborish xavfsiz
+        res = tp_api("stars.buy", username="durov", amount=500, request_id=request_id)
+
+if res["ok"]:
+    order = res["order"]
+    if order["status"] == "completed":
+        print("Yetkazildi:", order["number"])
+    elif order["status"] == "failed":
+        print("Bajarilmadi, pul qaytdi:", order["error"]["message"])
+    else:
+        print("Jarayonda (%s) — order amali bilan kuzating" % order["status"])
+else:
+    # Aniq rad javobi: pul yechilmagan yoki ("refunded": true) to'liq qaytarilgan
+    print("Xato [%s]: %s" % (res["error"], res["message"]))
+Node.js
+// Hamkorlik API — sodda mijoz (Node.js 18+, o'rnatilgan fetch)
+const TP_API_URL = "https://trafikplus.uz/web_app/partner.php";
+const TP_API_KEY = "tpk_SIZNING_KALITINGIZ";   // faqat serverda saqlang!
+
+async function tpApi(action, params = {}, timeoutMs = 180000) {
+  try {
+    const r = await fetch(TP_API_URL, {
+      method: "POST",
+      headers: { "X-API-Key": TP_API_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ action, ...params }),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    return await r.json();
+  } catch (e) {                                  // javob kelmadi — natija NOMA'LUM
+    return { ok: false, error: "network", message: String(e) };
+  }
+}
+
+// ── Namuna: buyurtma yakunlanguncha kuzatish (donat, NFT, ijara) ──
+async function waitOrder(requestId, tries = 40) {
+  for (let i = 0; i < tries; i++) {
+    const res = await tpApi("order", { request_id: requestId }, 30000);
+    if (res.ok && !["processing", "checking"].includes(res.order.status)) return res.order;
+    await new Promise((ok) => setTimeout(ok, 5000));   // 5 soniyada bir
+  }
+  return null;                                          // hali yakunlanmadi
+}
+
+(async () => {
+  const requestId = "dn-204";
+  const res = await tpApi("donat.buy", { package_id: 1, player_id: "5123456789", request_id: requestId });
+  if (!res.ok && !["network", "server_error"].includes(res.error)) {
+    return console.log(`Xato [${res.error}]: ${res.message}`);
+  }
+  const order = await waitOrder(requestId);
+  console.log(order ? `${order.number}: ${order.status}` : "Hali jarayonda");
+})();
+

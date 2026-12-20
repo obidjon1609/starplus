@@ -1,0 +1,181 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+    /* Creamy iOS Neutral Surfaces (Light) */
+    --cream-canvas: #fbf9f5;
+    --cream-surface: #ffffff;
+    --cream-subtle: #f4efe6;
+    --cream-track: #ebe4d8;
+    --cream-border: rgba(60, 50, 38, 0.09);
+    --cream-glass: rgba(251, 249, 245, 0.84);
+    --cream-shadow: 0 10px 30px -14px rgba(42, 34, 24, 0.09);
+
+    /* Seasonal Accent Defaults (Qish / Winter) */
+    --season-accent: #1d5fd6;
+    --season-accent-hover: #174eb5;
+    --season-tint: #edf3fc;
+    --season-ambient: radial-gradient(65% 55% at 85% 0%, rgba(29, 95, 214, 0.08) 0%, rgba(251, 249, 245, 0) 100%);
+  }
+
+  :root[data-season="qish"] {
+    --season-accent: #1d5fd6;
+    --season-accent-hover: #174eb5;
+    --season-tint: #edf3fc;
+    --season-ambient: radial-gradient(65% 55% at 85% 0%, rgba(29, 95, 214, 0.08) 0%, rgba(251, 249, 245, 0) 100%);
+  }
+
+  :root[data-season="bahor"] {
+    --season-accent: #157a5b;
+    --season-accent-hover: #106249;
+    --season-tint: #ebf6f1;
+    --season-ambient: radial-gradient(65% 55% at 85% 0%, rgba(21, 122, 91, 0.09) 0%, rgba(251, 249, 245, 0) 100%);
+  }
+
+  :root[data-season="yoz"] {
+    --season-accent: #0b7299;
+    --season-accent-hover: #085b7b;
+    --season-tint: #eaf5fa;
+    --season-ambient: radial-gradient(65% 55% at 85% 0%, rgba(217, 130, 43, 0.09) 0%, rgba(251, 249, 245, 0) 100%);
+  }
+
+  :root[data-season="kuz"] {
+    --season-accent: #b24b1d;
+    --season-accent-hover: #923b14;
+    --season-tint: #faeee8;
+    --season-ambient: radial-gradient(65% 55% at 85% 0%, rgba(178, 75, 29, 0.09) 0%, rgba(251, 249, 245, 0) 100%);
+  }
+
+  :root.dark {
+    --cream-canvas: #0d0e12;
+    --cream-surface: #16181f;
+    --cream-subtle: #1e212a;
+    --cream-track: #252834;
+    --cream-border: rgba(255, 255, 255, 0.09);
+    --cream-glass: rgba(13, 14, 18, 0.84);
+    --cream-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+  }
+
+  :root.dark[data-season="qish"] {
+    --season-accent: #4e8eff;
+    --season-accent-hover: #6aa1ff;
+    --season-tint: rgba(78, 142, 255, 0.14);
+    --season-ambient: radial-gradient(65% 55% at 85% 0%, rgba(78, 142, 255, 0.13) 0%, rgba(13, 14, 18, 0) 100%);
+  }
+
+  :root.dark[data-season="bahor"] {
+    --season-accent: #34b88e;
+    --season-accent-hover: #4ac8a0;
+    --season-tint: rgba(52, 184, 142, 0.14);
+    --season-ambient: radial-gradient(65% 55% at 85% 0%, rgba(52, 184, 142, 0.13) 0%, rgba(13, 14, 18, 0) 100%);
+  }
+
+  :root.dark[data-season="yoz"] {
+    --season-accent: #38b2d8;
+    --season-accent-hover: #53c1e3;
+    --season-tint: rgba(56, 178, 216, 0.14);
+    --season-ambient: radial-gradient(65% 55% at 85% 0%, rgba(56, 178, 216, 0.13) 0%, rgba(13, 14, 18, 0) 100%);
+  }
+
+  :root.dark[data-season="kuz"] {
+    --season-accent: #e57b48;
+    --season-accent-hover: #ed8e60;
+    --season-tint: rgba(229, 123, 72, 0.14);
+    --season-ambient: radial-gradient(65% 55% at 85% 0%, rgba(229, 123, 72, 0.13) 0%, rgba(13, 14, 18, 0) 100%);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--cream-canvas);
+    background-image: var(--season-ambient);
+    background-repeat: no-repeat;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Creamy iOS Card & Interactive Surface Tokens */
+.ios-widget {
+  background-color: var(--cream-surface);
+  border: 1px solid var(--cream-border);
+  box-shadow: var(--cream-shadow);
+  border-radius: 22px;
+}
+
+.ios-track {
+  background-color: var(--cream-subtle);
+  border: 1px solid var(--cream-border);
+}
+
+.ios-glass {
+  background-color: var(--cream-glass);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+.ios-accent-bg {
+  background-color: var(--season-accent);
+  color: #ffffff;
+}
+
+.ios-accent-bg:hover:not(:disabled) {
+  background-color: var(--season-accent-hover);
+}
+
+.ios-accent-text {
+  color: var(--season-accent);
+}
+
+.ios-accent-tint {
+  background-color: var(--season-tint);
+  color: var(--season-accent);
+}
+
+.ios-tap {
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, border-color 150ms ease;
+}
+
+.ios-tap:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "StarPulse — Telegram Market & Hamkorlik Boti",
+  "description": "TrafikPlus Hamkorlik API asosida Telegram Stars, Premium, Giftlar, O'yin donatlari, TG nomerlar va NFT ijarasi uchun professional Telegram Bot va WebApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
