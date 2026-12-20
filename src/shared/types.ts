@@ -252,6 +252,10 @@ export interface PartnerConfig {
   showGuideTab: boolean;
   botShowWebAppButton: boolean;
   botNotifyOrderUpdates: boolean;
+  /** Premium custom emoji ids by slot (see BOT_EMOJI_SLOTS). Empty = plain emoji. */
+  botEmojis: Record<string, string>;
+  /** Optional https image sent with the /start welcome card. */
+  botBannerUrl: string;
   customOffers: CustomOffer[];
   promoCodes: PromoCodeRule[];
   customBotCommands: CustomBotCommand[];

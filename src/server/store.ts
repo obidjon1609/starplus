@@ -81,6 +81,7 @@ function mergeConfig(incoming?: Partial<PartnerConfig>): PartnerConfig {
     starsPresets: Array.isArray(incoming.starsPresets)
       ? incoming.starsPresets
       : base.starsPresets,
+    botEmojis: incoming.botEmojis && typeof incoming.botEmojis === 'object' ? incoming.botEmojis : {},
     customOffers: Array.isArray(incoming.customOffers) ? incoming.customOffers : [],
     promoCodes: Array.isArray(incoming.promoCodes) ? incoming.promoCodes : [],
     customBotCommands: Array.isArray(incoming.customBotCommands) ? incoming.customBotCommands : [],
@@ -228,6 +229,15 @@ function sanitizeCustomBotCommands(raw: unknown): CustomBotCommand[] | null {
 
 export function updatePartnerConfig(partial: Partial<PartnerConfig>): PartnerConfig {
   const cur = state.config;
+  let cleanEmojis: Record<string, string> | undefined;
+  if (partial.botEmojis && typeof partial.botEmojis === 'object') {
+    cleanEmojis = {};
+    for (const [k, v] of Object.entries(partial.botEmojis)) {
+      if (/^[a-z_]{1,20}$/.test(k) && typeof v === 'string' && /^\d{5,30}$/.test(v.trim())) {
+        cleanEmojis[k] = v.trim();
+      }
+    }
+  }
   const nextMarkups: MarkupConfig = { ...cur.markups };
   if (partial.markups) {
     for (const key of Object.keys(DEFAULT_MARKUPS) as ProductKey[]) {
@@ -377,6 +387,13 @@ export function updatePartnerConfig(partial: Partial<PartnerConfig>): PartnerCon
       typeof partial.botNotifyOrderUpdates === 'boolean'
         ? partial.botNotifyOrderUpdates
         : cur.botNotifyOrderUpdates,
+    botEmojis: cleanEmojis ?? cur.botEmojis ?? {},
+    botBannerUrl:
+      typeof partial.botBannerUrl === 'string'
+        ? /^https:\/\/\S{1,500}$/.test(partial.botBannerUrl.trim())
+          ? partial.botBannerUrl.trim()
+          : ''
+        : cur.botBannerUrl ?? '',
     markups: nextMarkups,
     customOffers: cleanOffers ?? cur.customOffers,
     promoCodes: cleanPromos ?? cur.promoCodes,

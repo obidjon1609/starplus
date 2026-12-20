@@ -11,6 +11,8 @@ import {
   validatePlayerId,
   validateTonConnectLink,
 } from '../shared/validation.ts';
+import { attachAdminHandlers } from './botAdmin.ts';
+import { emo, priceBoardCard, progressBar, statusBadge, welcomeCard } from './botUi.ts';
 import type {
   BotStatusInfo,
   PartnerConfig,
@@ -91,6 +93,12 @@ function isProductEnabled(config: PartnerConfig, product: ProductKey): boolean {
   return config.enabledProducts?.[product] !== false;
 }
 
+function enabledProductCount(config: PartnerConfig): number {
+  return (['stars', 'post_stars', 'premium', 'gift', 'donat', 'number'] as ProductKey[]).filter((k) =>
+    isProductEnabled(config, k)
+  ).length;
+}
+
 function buildMainMenuKeyboard(webAppUrl: string, config: PartnerConfig): InlineKeyboard {
   const kb = new InlineKeyboard();
   if (config.botShowWebAppButton && webAppUrl) {
@@ -120,11 +128,14 @@ function buildMainMenuKeyboard(webAppUrl: string, config: PartnerConfig): Inline
 }
 
 function formatOrderSummaryUz(order: TpOrder, sellPrice: number): string {
+  const cfg = getPartnerConfig();
+  const done = !['processing', 'checking'].includes(order.status);
   const lines = [
     `🧾 Buyurtma: <b>#${escapeHtml(order.number)}</b>`,
-    `📦 Mahsulot: <b>${escapeHtml(order.title)}</b>`,
-    `💳 Summa: <b>${formatUzs(sellPrice)}</b>`,
-    `📌 Holat: <b>${escapeHtml(order.status)}</b>`,
+    `${emo(cfg, 'orders')} Mahsulot: <b>${escapeHtml(order.title)}</b>`,
+    `${emo(cfg, 'money')} Summa: <b>${formatUzs(sellPrice)}</b>`,
+    `📌 Holat: <b>${statusBadge(cfg, order.status)}</b>`,
+    `<code>${progressBar(done ? 1 : order.status === 'checking' ? 0.7 : 0.35)}</code>`,
   ];
   if (order.username) lines.push(`👤 Qabul qiluvchi: @${escapeHtml(order.username)}`);
   if (order.post) lines.push(`🔗 Post: ${escapeHtml(order.post)}`);
@@ -197,6 +208,8 @@ function isBotAdmin(userId: number | undefined): boolean {
 }
 
 function attachBotHandlers(bot: Bot): void {
+  attachAdminHandlers(bot);
+
   bot.command('start', async (ctx) => {
     const userId = ctx.from?.id || 0;
     clearSession(userId);
@@ -214,13 +227,35 @@ function attachBotHandlers(bot: Bot): void {
       summary: 'Asosiy menyu ochildi',
     });
 
-    await ctx.reply(
-      `<b>${escapeHtml(config.storeName)}</b>\n\n${escapeHtml(config.welcomeMessage)}\n\nQuyidagi bo‘limlardan birini tanlang:`,
-      {
-        parse_mode: 'HTML',
-        reply_markup: buildMainMenuKeyboard(webAppUrl, config),
-      }
-    );
+    const card = welcomeCard(config, enabledProductCount(config));
+    const reply_markup = buildMainMenuKeyboard(webAppUrl, config);
+    // Banner goes as its own message so menu edits (editMessageText) keep working on the card.
+    if (config.botBannerUrl) {
+      await ctx.replyWithPhoto(config.botBannerUrl).catch(() => {});
+    }
+    await ctx.reply(card, { parse_mode: 'HTML', reply_markup });
+  });
+
+  async function sendPriceBoard(ctx: any, edit: boolean) {
+    const config = getPartnerConfig();
+    const res = isProductEnabled(config, 'premium') ? await tpCall('premium.list') : null;
+    const premium =
+      res && res.ok && Array.isArray(res.packages)
+        ? (res.packages as Array<{ title: string; price: number }>)
+        : null;
+    const text = priceBoardCard(config, premium, new Date());
+    const kb = new InlineKeyboard().text('🔄 Yangilash', 'widget:prices').text('🛍 Xarid qilish', 'menu:home');
+    if (edit) {
+      await ctx.editMessageText(text, { parse_mode: 'HTML', reply_markup: kb }).catch(() => {});
+    } else {
+      await ctx.reply(text, { parse_mode: 'HTML', reply_markup: kb });
+    }
+  }
+
+  bot.command('narx', (ctx) => sendPriceBoard(ctx, false));
+  bot.callbackQuery('widget:prices', async (ctx) => {
+    await ctx.answerCallbackQuery({ text: 'Yangilandi' });
+    await sendPriceBoard(ctx, true);
   });
 
   bot.command('balance', async (ctx) => {
@@ -259,7 +294,7 @@ function attachBotHandlers(bot: Bot): void {
     const text = orders
       .map((o) => `• <b>#${escapeHtml(o.number)}</b> — ${escapeHtml(o.title)} (${escapeHtml(o.status)}) · ${formatUzs(o.sellPrice)}`)
       .join('\n');
-    return ctx.reply(`📦 <b>So‘nggi buyurtmalaringiz:</b>\n\n${text}`, { parse_mode: 'HTML' });
+    return ctx.reply(`📦 <b>So‘nggi buyurtmalaringiz:</b>\n\n<blockquote expandable>${text}</blockquote>`, { parse_mode: 'HTML' });
   });
 
   bot.command('help', async (ctx) => {
@@ -287,12 +322,12 @@ function attachBotHandlers(bot: Bot): void {
       return ctx.editMessageText(`🛠️ ${escapeHtml(config.maintenanceMessage)}`, { parse_mode: 'HTML' });
     }
     await ctx.editMessageText(
-      `<b>${escapeHtml(config.storeName)}</b>\n\nQuyidagi bo‘limlardan birini tanlang:`,
+      welcomeCard(config, enabledProductCount(config)),
       {
         parse_mode: 'HTML',
         reply_markup: buildMainMenuKeyboard(getWebAppUrl(), config),
       }
-    );
+    )
   });
 
   bot.callbackQuery('menu:help', async (ctx) => {
@@ -893,6 +928,7 @@ export async function initializeTelegramBot(): Promise<BotStatusInfo> {
       }));
     await bot.api.setMyCommands([
       { command: 'start', description: 'Asosiy menyu va WebApp do‘kon' },
+      { command: 'narx', description: 'Narxlar tablosi' },
       { command: 'balance', description: 'Hamkor balansini tekshirish' },
       { command: 'orders', description: 'So‘nggi buyurtmalar' },
       { command: 'cancel', description: 'Jarayonni bekor qilish' },

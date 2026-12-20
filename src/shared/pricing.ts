@@ -60,6 +60,8 @@ export const DEFAULT_PARTNER_CONFIG: PartnerConfig = {
   showGuideTab: true,
   botShowWebAppButton: true,
   botNotifyOrderUpdates: true,
+  botEmojis: {},
+  botBannerUrl: '',
   customOffers: [],
   promoCodes: [],
   customBotCommands: [],
