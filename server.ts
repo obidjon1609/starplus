@@ -95,7 +95,7 @@ async function startServer() {
     const rawUrl = typeof req.query.url === 'string' ? req.query.url : '';
     const result = await fetchAndCacheTpImage(rawUrl);
     if (!result.ok) {
-      res.status(result.status).end();
+      res.status('status' in result ? result.status : 502).end();
       return;
     }
     res.setHeader('Content-Type', result.contentType);
@@ -107,7 +107,7 @@ async function startServer() {
     const slug = String(req.params.slug || '');
     const result = await fetchAndCacheFragmentLottie(slug);
     if (!result.ok) {
-      res.status(result.status).end();
+      res.status('status' in result ? result.status : 502).end();
       return;
     }
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
