@@ -20,6 +20,19 @@ export const BOT_EMOJI_SLOTS: Record<string, { fallback: string; label: string }
   fail: { fallback: '❌', label: 'Xato' },
   wait: { fallback: '⏳', label: 'Kutilmoqda' },
   fire: { fallback: '🔥', label: 'Aksiya' },
+  menu: { fallback: '🏠', label: 'Bosh menyu' },
+  help: { fallback: '❓', label: 'Yordam' },
+  user: { fallback: '👤', label: 'Foydalanuvchi' },
+  link: { fallback: '🔗', label: 'Havola' },
+  hash: { fallback: '#', label: 'Buyurtma raqami' },
+  clock: { fallback: '🕐', label: 'Vaqt' },
+  warn: { fallback: '⚠️', label: 'Ogohlantirish' },
+  pencil: { fallback: '✍️', label: 'Izoh' },
+  key: { fallback: '🔑', label: 'Kod / parol' },
+  mega: { fallback: '📢', label: 'Post Stars' },
+  cart: { fallback: '🛒', label: 'Xarid' },
+  refresh: { fallback: '🔄', label: 'Yangilash' },
+  bolt: { fallback: '⚡', label: 'Tezkor' },
 };
 
 /**
@@ -54,6 +67,36 @@ export function progressBar(ratio: number): string {
   return '▰'.repeat(filled) + '▱'.repeat(BAR_LEN - filled);
 }
 
+/**
+ * Renders a monospace table inside <pre>. Telegram has no native table
+ * entity, so <pre> + padded columns is the reliable approach.
+ * Cells must already be plain text (no HTML tags) to keep alignment.
+ */
+export function monoTable(headers: string[], rows: string[][]): string {
+  const all = [headers, ...rows];
+  const widths = headers.map((_, i) =>
+    Math.max(...all.map((r) => (r[i] ?? '').length))
+  );
+  const fmt = (r: string[]) =>
+    r.map((c, i) => (c ?? '').padEnd(widths[i], ' ')).join('  ').replace(/\s+$/g, '');
+  const head = fmt(headers);
+  const sep = widths.map((w) => '─'.repeat(w)).join('  ');
+  return `<pre>${[head, sep, ...rows.map(fmt)].join('\n')}</pre>`;
+}
+
+/** Section header + blockquote body — the "card block" building block. */
+export function cardBlock(config: PartnerConfig, slot: string, title: string, body: string): string {
+  return `${emo(config, slot)} <b>${escapeHtml(title)}</b>\n<blockquote>${body}</blockquote>`;
+}
+
+/** Key/value rows rendered as an expandable blockquote list. */
+export function detailBlock(config: PartnerConfig, rows: Array<{ icon: string; label: string; value: string }>): string {
+  const inner = rows
+    .map((r) => `${emo(config, r.icon)} <b>${escapeHtml(r.label)}:</b> ${r.value}`)
+    .join('\n');
+  return `<blockquote expandable>\n${inner}\n</blockquote>`;
+}
+
 export function welcomeCard(config: PartnerConfig, enabledCount: number): string {
   return (
     `${emo(config, 'logo')} <b>${escapeHtml(config.storeName)}</b>\n` +
@@ -63,36 +106,34 @@ export function welcomeCard(config: PartnerConfig, enabledCount: number): string
   );
 }
 
-/** Price board widget: live sell prices with the store's markups applied. */
+/** Price board widget: live sell prices as monospace tables with markups applied. */
 export function priceBoardCard(
   config: PartnerConfig,
   premium: Array<{ title: string; price: number }> | null,
   updatedAt: Date
 ): string {
-  const lines: string[] = [`${emo(config, 'money')} <b>Narxlar tablosi</b>`, ''];
+  const lines: string[] = [`${emo(config, 'money')} <b>Narxlar tablosi</b>`];
   if (config.enabledProducts.stars !== false) {
-    const presets = (config.starsPresets.length ? config.starsPresets : [50, 100, 500, 1000]).slice(0, 4);
-    lines.push(`${emo(config, 'star')} <b>Telegram Stars</b>`);
+    const presets = (config.starsPresets.length ? config.starsPresets : [50, 100, 500, 1000]).slice(0, 6);
+    lines.push('', `${emo(config, 'star')} <b>Telegram Stars</b>`);
     lines.push(
-      '<blockquote>' +
-        presets
-          .map((n) => `${n} ⭐ — <b>${formatUzs(calculateSellPrice(n * 280, config.markups.stars).sellPrice)}</b>`)
-          .join('\n') +
-        '</blockquote>'
+      monoTable(
+        ['Miqdor', 'Narx'],
+        presets.map((n) => [`${n} ⭐`, formatUzs(calculateSellPrice(n * 280, config.markups.stars).sellPrice)])
+      )
     );
   }
   if (config.enabledProducts.premium !== false && premium && premium.length) {
-    lines.push(`${emo(config, 'premium')} <b>Telegram Premium</b>`);
+    lines.push('', `${emo(config, 'premium')} <b>Telegram Premium</b>`);
     lines.push(
-      '<blockquote>' +
-        premium
-          .map((p) => `${escapeHtml(p.title)} — <b>${formatUzs(calculateSellPrice(p.price, config.markups.premium).sellPrice)}</b>`)
-          .join('\n') +
-        '</blockquote>'
+      monoTable(
+        ['Paket', 'Narx'],
+        premium.map((p) => [p.title, formatUzs(calculateSellPrice(p.price, config.markups.premium).sellPrice)])
+      )
     );
   }
   const t = new Date(updatedAt.getTime() + 5 * 3600_000);
   const hhmm = `${String(t.getUTCHours()).padStart(2, '0')}:${String(t.getUTCMinutes()).padStart(2, '0')}`;
-  lines.push(`<i>Yangilandi: ${hhmm} (Toshkent)</i>`);
+  lines.push('', `${emo(config, 'clock')} <i>Yangilandi: ${hhmm} (Toshkent)</i>`);
   return lines.join('\n');
 }

@@ -12,7 +12,7 @@ import {
   validateTonConnectLink,
 } from '../shared/validation.ts';
 import { attachAdminHandlers } from './botAdmin.ts';
-import { emo, priceBoardCard, progressBar, statusBadge, welcomeCard } from './botUi.ts';
+import { cardBlock, detailBlock, emo, monoTable, priceBoardCard, progressBar, statusBadge, welcomeCard } from './botUi.ts';
 import type {
   BotStatusInfo,
   PartnerConfig,
@@ -130,26 +130,31 @@ function buildMainMenuKeyboard(webAppUrl: string, config: PartnerConfig): Inline
 function formatOrderSummaryUz(order: TpOrder, sellPrice: number): string {
   const cfg = getPartnerConfig();
   const done = !['processing', 'checking'].includes(order.status);
-  const lines = [
-    `🧾 Buyurtma: <b>#${escapeHtml(order.number)}</b>`,
-    `${emo(cfg, 'orders')} Mahsulot: <b>${escapeHtml(order.title)}</b>`,
-    `${emo(cfg, 'money')} Summa: <b>${formatUzs(sellPrice)}</b>`,
-    `📌 Holat: <b>${statusBadge(cfg, order.status)}</b>`,
-    `<code>${progressBar(done ? 1 : order.status === 'checking' ? 0.7 : 0.35)}</code>`,
-  ];
-  if (order.username) lines.push(`👤 Qabul qiluvchi: @${escapeHtml(order.username)}`);
-  if (order.post) lines.push(`🔗 Post: ${escapeHtml(order.post)}`);
-  if (order.player_id) lines.push(`🎮 Player ID: <code>${escapeHtml(order.player_id)}</code>`);
+  const details: Array<{ icon: string; label: string; value: string }> = [];
+  if (order.username) details.push({ icon: 'user', label: 'Qabul qiluvchi', value: `@${escapeHtml(order.username)}` });
+  if (order.post) details.push({ icon: 'link', label: 'Post', value: escapeHtml(order.post) });
+  if (order.player_id) details.push({ icon: 'game', label: 'Player ID', value: `<code>${escapeHtml(order.player_id)}</code>` });
   if (order.phone) {
-    lines.push(`📱 Raqam: <code>${escapeHtml(order.phone)}</code>`);
-    lines.push(`ℹ️ <i>Kirish uchun Nicegram, iMe yoki Plus Messenger ilovasidan foydalaning.</i>`);
+    details.push({ icon: 'phone', label: 'Raqam', value: `<code>${escapeHtml(order.phone)}</code>` });
+    details.push({
+      icon: 'warn',
+      label: 'Eslatma',
+      value: '<i>Kirish uchun Nicegram, iMe yoki Plus Messenger ilovasidan foydalaning.</i>',
+    });
   }
-  if (order.code) lines.push(`🔑 Kirish kodi: <code>${escapeHtml(order.code)}</code>`);
-  if (order.password) lines.push(`🔐 2FA parol: <code>${escapeHtml(order.password)}</code>`);
+  if (order.code) details.push({ icon: 'key', label: 'Kirish kodi', value: `<code>${escapeHtml(order.code)}</code>` });
+  if (order.password) details.push({ icon: 'key', label: '2FA parol', value: `<code>${escapeHtml(order.password)}</code>` });
   if (order.status === 'failed' && order.error) {
-    lines.push(`❌ Sabab: ${escapeHtml(order.error.message)}`);
+    details.push({ icon: 'fail', label: 'Sabab', value: escapeHtml(order.error.message) });
   }
-  return lines.join('\n');
+  const head = [
+    `${emo(cfg, 'hash')} <b>Buyurtma #${escapeHtml(order.number)}</b>`,
+    `${emo(cfg, 'cart')} <b>${escapeHtml(order.title)}</b>`,
+    `${emo(cfg, 'money')} <b>${formatUzs(sellPrice)}</b>`,
+    `${emo(cfg, 'orders')} ${statusBadge(cfg, order.status)}`,
+    `<code>${progressBar(done ? 1 : order.status === 'checking' ? 0.7 : 0.35)}</code>`,
+  ].join('\n');
+  return details.length ? `${head}\n${detailBlock(cfg, details)}` : head;
 }
 
 async function pollAndNotifyOrder(
@@ -172,7 +177,7 @@ async function pollAndNotifyOrder(
       await bot.api
         .sendMessage(
           chatId,
-          `🔔 <b>Buyurtma holati yangilandi!</b>\n\n${formatOrderSummaryUz(ord, sellPrice)}`,
+          `${emo(getPartnerConfig(), 'orders')} <b>Buyurtma holati yangilandi!</b>\n\n${formatOrderSummaryUz(ord, sellPrice)}`,
           { parse_mode: 'HTML', reply_markup: kb }
         )
         .catch(() => {});
@@ -271,7 +276,7 @@ function attachBotHandlers(bot: Bot): void {
       summary: res.ok ? `Balans: ${formatUzs(Number(res.balance || 0))}` : 'Balans xatosi',
     });
     if (!res.ok) {
-      return ctx.reply(`❌ Balansni olishda xatolik: ${String(res.message || res.error)}`);
+      return ctx.reply(`${emo(getPartnerConfig(), 'fail')} Balansni olishda xatolik: ${String(res.message || res.error)}`, { parse_mode: 'HTML' });
     }
     return ctx.reply(`💰 <b>Hamkor API balansi:</b> <code>${formatUzs(Number(res.balance || 0))}</code>`, {
       parse_mode: 'HTML',
@@ -282,7 +287,13 @@ function attachBotHandlers(bot: Bot): void {
     const userId = ctx.from?.id || 0;
     const hadSession = userSessions.has(userId);
     clearSession(userId);
-    await ctx.reply(hadSession ? '❌ Jarayon bekor qilindi.' : 'ℹ️ Bekor qilinadigan jarayon yo‘q.');
+    const cfg = getPartnerConfig();
+    await ctx.reply(
+      hadSession
+        ? `${emo(cfg, 'fail')} Jarayon bekor qilindi.`
+        : `${emo(cfg, 'menu')} Bekor qilinadigan jarayon yo‘q.`,
+      { parse_mode: 'HTML' }
+    );
   });
 
   bot.command('orders', async (ctx) => {
@@ -335,10 +346,10 @@ function attachBotHandlers(bot: Bot): void {
     const config = getPartnerConfig();
     const kb = new InlineKeyboard().text('⬅️ Orqaga', 'menu:home');
     await ctx.editMessageText(
-      `❓ <b>Ko‘rsatmalar</b>\n\n` +
-        `1. Barcha xaridlar takrorlanmas <code>request_id</code> va narx himoyasi bilan himoyalangan.\n` +
+      `${emo(config, 'help')} <b>Ko‘rsatmalar</b>\n\n` +
+        `<blockquote>1. Barcha xaridlar takrorlanmas <code>request_id</code> va narx himoyasi bilan himoyalangan.\n` +
         `2. TG Nomer uchun <b>Nicegram, iMe yoki Plus Messenger</b> ishlating.\n` +
-        `3. Aloqa: @${escapeHtml(config.supportUsername)}`,
+        `3. Aloqa: @${escapeHtml(config.supportUsername)}</blockquote>`,
       { parse_mode: 'HTML', reply_markup: kb }
     );
   });
@@ -366,7 +377,12 @@ function attachBotHandlers(bot: Bot): void {
     kb.text('⬅️ Orqaga', 'menu:home');
 
     await ctx.editMessageText(
-      `⭐ <b>Telegram Stars (Profilga)</b>\n\nTezkor miqdorni tanlang yoki ${config.starsMin}–${config.starsMax} oralig‘ida son yozing:`,
+      `${emo(config, 'star')} <b>Telegram Stars (Profilga)</b>\n\n` +
+        `<blockquote>Tezkor miqdorni tanlang yoki ${config.starsMin}–${config.starsMax} oralig‘ida son yozing:</blockquote>\n\n` +
+        monoTable(
+          ['Miqdor', 'Narx'],
+          presets.slice(0, 6).map((n) => [`${n} ⭐`, formatUzs(calculateSellPrice(n * 280, config.markups.stars).sellPrice)])
+        ),
       { parse_mode: 'HTML', reply_markup: kb }
     );
   });
@@ -380,7 +396,8 @@ function attachBotHandlers(bot: Bot): void {
     const amount = Number(ctx.match[1]);
     setSession(ctx.from.id, { flow: 'stars_username', amount });
     await ctx.editMessageText(
-      `⭐ <b>${amount} Stars</b> uchun qabul qiluvchi Telegram username yuboring (masalan: <code>@durov</code>):`,
+      `${emo(config, 'star')} <b>${amount} Stars</b>\n\n` +
+        cardBlock(config, 'user', 'Qabul qiluvchi', 'Telegram username yuboring (masalan: <code>@durov</code>):'),
       { parse_mode: 'HTML', reply_markup: new InlineKeyboard().text('⬅️ Bekor qilish', 'menu:home') }
     );
   });
@@ -401,7 +418,7 @@ function attachBotHandlers(bot: Bot): void {
       .row()
       .text('⬅️ Orqaga', 'menu:home');
     await ctx.editMessageText(
-      '📢 <b>Kanal/Guruh postiga Stars</b>\n\nMiqdorni tanlang yoki 1–100000 oralig‘ida son yozing:',
+      cardBlock(config, 'mega', 'Kanal/Guruh postiga Stars', 'Miqdorni tanlang yoki 1–100000 oralig‘ida son yozing:'),
       { parse_mode: 'HTML', reply_markup: kb }
     );
   });
@@ -415,7 +432,8 @@ function attachBotHandlers(bot: Bot): void {
     const amount = Number(ctx.match[1]);
     setSession(ctx.from.id, { flow: 'post_stars_link', amount });
     await ctx.editMessageText(
-      `📢 <b>${amount} Stars (post)</b> uchun post havolasini yuboring (masalan: <code>https://t.me/durov/123</code>):`,
+      `${emo(config, 'mega')} <b>${amount} Stars (post)</b>\n\n` +
+        cardBlock(config, 'link', 'Post havolasi', 'Masalan: <code>https://t.me/durov/123</code>'),
       { parse_mode: 'HTML', reply_markup: new InlineKeyboard().text('⬅️ Bekor qilish', 'menu:home') }
     );
   });
@@ -428,7 +446,7 @@ function attachBotHandlers(bot: Bot): void {
     await ctx.answerCallbackQuery();
     const res = await tpCall('premium.list');
     if (!res.ok || !Array.isArray(res.packages)) {
-      return ctx.editMessageText('❌ Premium paketlarini yuklab bo‘lmadi.');
+      return ctx.editMessageText(`${emo(config, 'fail')} Premium paketlarini yuklab bo‘lmadi.`, { parse_mode: 'HTML' });
     }
     const kb = new InlineKeyboard();
     for (const pkg of res.packages as Array<{ months: number; title: string; price: number }>) {
@@ -436,10 +454,16 @@ function attachBotHandlers(bot: Bot): void {
       kb.text(`💎 ${pkg.title} — ${formatUzs(sell)}`, `prem:m:${pkg.months}`).row();
     }
     kb.text('⬅️ Orqaga', 'menu:home');
-    return ctx.editMessageText('💎 <b>Telegram Premium obunasi</b>\n\nMuddatni tanlang:', {
-      parse_mode: 'HTML',
-      reply_markup: kb,
-    });
+    const pkgRows = (res.packages as Array<{ title: string; price: number }>).map((p) => [
+      p.title,
+      formatUzs(calculateSellPrice(p.price, config.markups.premium).sellPrice),
+    ]);
+    return ctx.editMessageText(
+      `${emo(config, 'premium')} <b>Telegram Premium obunasi</b>\n\n` +
+        `<blockquote>Muddatni tanlang:</blockquote>\n\n` +
+        monoTable(['Paket', 'Narx'], pkgRows),
+      { parse_mode: 'HTML', reply_markup: kb }
+    );
   });
 
   bot.callbackQuery(/^prem:m:(\d{1,3})$/, async (ctx) => {
@@ -451,7 +475,8 @@ function attachBotHandlers(bot: Bot): void {
     const months = Number(ctx.match[1]);
     setSession(ctx.from.id, { flow: 'premium_username', months });
     await ctx.editMessageText(
-      `💎 <b>${months} oylik Telegram Premium</b> uchun qabul qiluvchi username kiriting (@durov):`,
+      `${emo(config, 'premium')} <b>${months} oylik Telegram Premium</b>\n\n` +
+        cardBlock(config, 'user', 'Qabul qiluvchi', 'Username kiriting (@durov):'),
       { parse_mode: 'HTML', reply_markup: new InlineKeyboard().text('⬅️ Bekor qilish', 'menu:home') }
     );
   });
@@ -464,7 +489,7 @@ function attachBotHandlers(bot: Bot): void {
     await ctx.answerCallbackQuery();
     const res = await tpCall('gift.list');
     if (!res.ok || !Array.isArray(res.gifts)) {
-      return ctx.editMessageText('❌ Giftlar ro‘yxatini yuklab bo‘lmadi.');
+      return ctx.editMessageText(`${emo(config, 'fail')} Giftlar ro‘yxatini yuklab bo‘lmadi.`, { parse_mode: 'HTML' });
     }
     const allGifts = (res.gifts as TpGiftItem[]) || [];
     const kb = new InlineKeyboard();
@@ -474,10 +499,11 @@ function attachBotHandlers(bot: Bot): void {
     }
     kb.text('⬅️ Orqaga', 'menu:home');
     const moreHint = allGifts.length > 20 ? `\n\n<i>Ko‘rsatilmoqda: dastlabki 20 ta (jami ${allGifts.length}).</i>` : '';
-    return ctx.editMessageText(`🎁 <b>Telegram Giftlar</b>\n\nSovg‘ani tanlang:${moreHint}`, {
-      parse_mode: 'HTML',
-      reply_markup: kb,
-    });
+    return ctx.editMessageText(
+      `${emo(config, 'gift')} <b>Telegram Giftlar</b>\n\n` +
+        `<blockquote>Sovg‘ani tanlang · jami <b>${allGifts.length}</b> ta</blockquote>${moreHint}`,
+      { parse_mode: 'HTML', reply_markup: kb }
+    );
   });
 
   bot.callbackQuery(/^gift:pick:(\d+)$/, async (ctx) => {
@@ -489,7 +515,7 @@ function attachBotHandlers(bot: Bot): void {
     const giftId = Number(ctx.match[1]);
     const res = await tpCall('gift.list');
     const gift = (res.gifts as TpGiftItem[] | undefined)?.find((g) => g.id === giftId);
-    if (!gift) return ctx.reply('❌ Gift topilmadi.');
+    if (!gift) return ctx.reply(`${emo(config, 'fail')} Gift topilmadi.`, { parse_mode: 'HTML' });
     const sellPrice = calculateSellPrice(gift.price, config.markups.gift).sellPrice;
     setSession(ctx.from.id, {
       flow: 'gift_username',
@@ -498,7 +524,8 @@ function attachBotHandlers(bot: Bot): void {
       sellPrice,
     });
     return ctx.editMessageText(
-      `🎁 <b>${gift.emoji} ${escapeHtml(gift.name)}</b> (${formatUzs(sellPrice)})\n\nQabul qiluvchi username kiriting:`,
+      `${emo(config, 'gift')} <b>${gift.emoji} ${escapeHtml(gift.name)}</b> — <b>${formatUzs(sellPrice)}</b>\n\n` +
+        cardBlock(config, 'user', 'Qabul qiluvchi', 'Username kiriting (masalan: <code>@durov</code>):'),
       { parse_mode: 'HTML', reply_markup: new InlineKeyboard().text('⬅️ Bekor qilish', 'menu:home') }
     );
   });
@@ -511,17 +538,18 @@ function attachBotHandlers(bot: Bot): void {
     await ctx.answerCallbackQuery();
     const res = await tpCall('donat.list');
     if (!res.ok || !Array.isArray(res.games)) {
-      return ctx.editMessageText('❌ O‘yin donatlari ro‘yxatini yuklab bo‘lmadi.');
+      return ctx.editMessageText(`${emo(config, 'fail')} O‘yin donatlari ro‘yxatini yuklab bo‘lmadi.`, { parse_mode: 'HTML' });
     }
     const kb = new InlineKeyboard();
     for (const game of res.games as TpDonatGame[]) {
       kb.text(`🎮 ${game.name} (${game.packages.length} paket)`, `donat:game:${game.game_id}`).row();
     }
     kb.text('⬅️ Orqaga', 'menu:home');
-    return ctx.editMessageText('🎮 <b>O‘yin Donatlari</b>\n\nO‘yinni tanlang:', {
-      parse_mode: 'HTML',
-      reply_markup: kb,
-    });
+    return ctx.editMessageText(
+      `${emo(config, 'game')} <b>O‘yin Donatlari</b>\n\n` +
+        cardBlock(config, 'game', 'O‘yinni tanlang', `<b>${(res.games as TpDonatGame[]).length}</b> ta o‘yin mavjud:`),
+      { parse_mode: 'HTML', reply_markup: kb }
+    );
   });
 
   bot.callbackQuery(/^donat:game:(\d+)$/, async (ctx) => {
@@ -533,17 +561,18 @@ function attachBotHandlers(bot: Bot): void {
     const gameId = Number(ctx.match[1]);
     const res = await tpCall('donat.list', { game_id: gameId });
     const game = (res.games as TpDonatGame[] | undefined)?.[0];
-    if (!game) return ctx.reply('❌ O‘yin topilmadi.');
+    if (!game) return ctx.reply(`${emo(config, 'fail')} O‘yin topilmadi.`, { parse_mode: 'HTML' });
     const kb = new InlineKeyboard();
     for (const pkg of game.packages) {
       const sell = calculateSellPrice(pkg.price, config.markups.donat).sellPrice;
       kb.text(`${pkg.name} — ${formatUzs(sell)}`, `donat:pkg:${pkg.id}`).row();
     }
     kb.text('⬅️ Orqaga', 'menu:donat');
-    return ctx.editMessageText(`🎮 <b>${escapeHtml(game.name)}</b>\n\nPaketni tanlang:`, {
-      parse_mode: 'HTML',
-      reply_markup: kb,
-    });
+    return ctx.editMessageText(
+      `${emo(config, 'game')} <b>${escapeHtml(game.name)}</b>\n\n` +
+        cardBlock(config, 'cart', 'Paketni tanlang', `<b>${game.packages.length}</b> ta paket:`),
+      { parse_mode: 'HTML', reply_markup: kb }
+    );
   });
 
   bot.callbackQuery(/^donat:pkg:(\d+)$/, async (ctx) => {
@@ -567,8 +596,9 @@ function attachBotHandlers(bot: Bot): void {
     }
     const sellPrice = calculateSellPrice(basePrice, config.markups.donat).sellPrice;
     setSession(ctx.from.id, { flow: 'donat_player', packageId, title, sellPrice });
-    await ctx.editMessageText(
-      `🎮 <b>${escapeHtml(title)}</b> (${formatUzs(sellPrice)})\n\nO‘yinchi ID sini kiriting (faqat raqamlar, 4–20 xona):`,
+    return ctx.editMessageText(
+      `${emo(config, 'game')} <b>${escapeHtml(title)}</b> — <b>${formatUzs(sellPrice)}</b>\n\n` +
+        cardBlock(config, 'user', 'O‘yinchi ID', 'Faqat raqamlar, 4–20 xona:'),
       { parse_mode: 'HTML', reply_markup: new InlineKeyboard().text('⬅️ Bekor qilish', 'menu:home') }
     );
   });
@@ -581,7 +611,7 @@ function attachBotHandlers(bot: Bot): void {
     await ctx.answerCallbackQuery();
     const res = await tpCall('number.list');
     if (!res.ok || !Array.isArray(res.countries)) {
-      return ctx.editMessageText('❌ Davlatlar ro‘yxatini yuklab bo‘lmadi.');
+      return ctx.editMessageText(`${emo(config, 'fail')} Davlatlar ro‘yxatini yuklab bo‘lmadi.`, { parse_mode: 'HTML' });
     }
     const kb = new InlineKeyboard();
     for (const c of res.countries as TpNumberCountry[]) {
@@ -590,7 +620,9 @@ function attachBotHandlers(bot: Bot): void {
     }
     kb.text('⬅️ Orqaga', 'menu:home');
     return ctx.editMessageText(
-      '📱 <b>Telegram Akkaunt (Nomer)</b>\n\n⚠️ <i>Muhim: Kod olish uchun Nicegram, iMe yoki Plus Messenger ilovasidan foydalaning.</i>\n\nDavlatni tanlang:',
+      `${emo(config, 'phone')} <b>Telegram Akkaunt (Nomer)</b>\n\n` +
+        cardBlock(config, 'warn', 'Muhim', 'Kod olish uchun <b>Nicegram, iMe yoki Plus Messenger</b> ilovasidan foydalaning.') +
+        `\n\nDavlatni tanlang:`,
       { parse_mode: 'HTML', reply_markup: kb }
     );
   });
@@ -610,7 +642,7 @@ function attachBotHandlers(bot: Bot): void {
     });
     if (!purchase.ok || !purchase.order) {
       const g = mapTpErrorToUzbek(purchase.error || 'server_error', purchase.message, purchase.extra);
-      return ctx.editMessageText(`❌ <b>${escapeHtml(g.title)}</b>\n${escapeHtml(g.description)}`, {
+      return ctx.editMessageText(`${emo(config, 'fail')} <b>${escapeHtml(g.title)}</b>\n${escapeHtml(g.description)}`, {
         parse_mode: 'HTML',
         reply_markup: new InlineKeyboard().text('⬅️ Orqaga', 'menu:number'),
       });
@@ -629,7 +661,7 @@ function attachBotHandlers(bot: Bot): void {
       .row()
       .text('🏠 Bosh menyu', 'menu:home');
     return ctx.editMessageText(
-      `✅ <b>Raqam berildi!</b>\n\n${formatOrderSummaryUz(purchase.order, purchase.sellPrice || purchase.order.price)}`,
+      `${emo(config, 'ok')} <b>Raqam berildi!</b>\n\n${formatOrderSummaryUz(purchase.order, purchase.sellPrice || purchase.order.price)}`,
       { parse_mode: 'HTML', reply_markup: kb }
     );
   });
@@ -644,7 +676,7 @@ function attachBotHandlers(bot: Bot): void {
     await ctx.answerCallbackQuery({ text: 'Kod topildi!' });
     const code = String(res.code || '');
     const password = res.password ? `\n🔐 2FA Parol: <code>${escapeHtml(String(res.password))}</code>` : '';
-    return ctx.reply(`🔑 <b>Buyurtma #W${orderId} kodi:</b> <code>${escapeHtml(code)}</code>${password}`, {
+    return ctx.reply(`${emo(getPartnerConfig(), 'key')} <b>Buyurtma #W${orderId} kodi:</b> <code>${escapeHtml(code)}</code>${password}`, {
       parse_mode: 'HTML',
     });
   });
@@ -659,10 +691,10 @@ function attachBotHandlers(bot: Bot): void {
     const text = orders
       .map((o) => `• <b>#${escapeHtml(o.number)}</b> — ${escapeHtml(o.title)} (${escapeHtml(o.status)}) · ${formatUzs(o.sellPrice)}`)
       .join('\n');
-    return ctx.editMessageText(`📦 <b>So‘nggi buyurtmalaringiz:</b>\n\n${text}`, {
-      parse_mode: 'HTML',
-      reply_markup: kb,
-    });
+    return ctx.editMessageText(
+      `${emo(getPartnerConfig(), 'orders')} <b>So‘nggi buyurtmalaringiz</b>\n\n<blockquote expandable>\n${text}\n</blockquote>`,
+      { parse_mode: 'HTML', reply_markup: kb }
+    );
   });
 
   bot.callbackQuery(/^rent:connect:(\d+)$/, async (ctx) => {
@@ -670,7 +702,7 @@ function attachBotHandlers(bot: Bot): void {
     const orderId = Number(ctx.match[1]);
     setSession(ctx.from.id, { flow: 'rent_connect', orderId });
     await ctx.reply(
-      `🔗 <b>Fragment ulash (Buyurtma #W${orderId})</b>\n\nfragment.com → Connect TON → Copy Link orqali olingan <code>tc://...</code> havolani yuboring:`,
+      `${emo(getPartnerConfig(), 'link')} <b>Fragment ulash (Buyurtma #W${orderId})</b>\n\nfragment.com → Connect TON → Copy Link orqali olingan <code>tc://...</code> havolani yuboring:`,
       { parse_mode: 'HTML' }
     );
   });
@@ -715,21 +747,23 @@ function attachBotHandlers(bot: Bot): void {
     if (session.flow === 'stars_amount') {
       const amount = Number(text);
       if (!Number.isInteger(amount) || amount < config.starsMin || amount > config.starsMax) {
-        return ctx.reply(`⚠️ Miqdor ${config.starsMin} dan ${config.starsMax} gacha butun son bo‘lishi kerak.`);
+        return ctx.reply(`${emo(config, 'warn')} Miqdor ${config.starsMin} dan ${config.starsMax} gacha butun son bo‘lishi kerak.`, { parse_mode: 'HTML' });
       }
       setSession(userId, { flow: 'stars_username', amount });
-      return ctx.reply(`⭐ <b>${amount} Stars</b> uchun qabul qiluvchi username yuboring (@durov):`, {
-        parse_mode: 'HTML',
-      });
+      return ctx.reply(
+        `${emo(config, 'star')} <b>${amount} Stars</b>\n\n` +
+          cardBlock(config, 'user', 'Qabul qiluvchi', 'Telegram username yuboring (masalan: <code>@durov</code>):'),
+        { parse_mode: 'HTML' }
+      );
     }
 
     if (session.flow === 'stars_username') {
       const username = normalizeTelegramUsername(text);
       if (!username) {
-        return ctx.reply('⚠️ Username noto‘g‘ri. Masalan: @durov yoki durov');
+        return ctx.reply(`${emo(config, 'warn')} Username noto‘g‘ri. Masalan: @durov yoki durov`, { parse_mode: 'HTML' });
       }
       clearSession(userId);
-      const waitMsg = await ctx.reply('⏳ Buyurtma yuborilmoqda...');
+      const waitMsg = await ctx.reply(`${emo(config, 'wait')} Buyurtma yuborilmoqda...`, { parse_mode: 'HTML' });
       const res = await executeStorePurchase({
         product: 'stars',
         params: { username, amount: session.amount },
@@ -741,7 +775,7 @@ function attachBotHandlers(bot: Bot): void {
         return ctx.api.editMessageText(
           ctx.chat.id,
           waitMsg.message_id,
-          `❌ <b>${escapeHtml(g.title)}</b>\n${escapeHtml(g.description)}`,
+          `${emo(config, 'fail')} <b>${escapeHtml(g.title)}</b>\n${escapeHtml(g.description)}`,
           { parse_mode: 'HTML' }
         );
       }
@@ -754,7 +788,7 @@ function attachBotHandlers(bot: Bot): void {
       await ctx.api.editMessageText(
         ctx.chat.id,
         waitMsg.message_id,
-        `✅ <b>Buyurtma qabul qilindi!</b>\n\n${formatOrderSummaryUz(res.order, res.sellPrice || res.order.price)}`,
+        `${emo(config, 'ok')} <b>Buyurtma qabul qilindi!</b>\n\n${formatOrderSummaryUz(res.order, res.sellPrice || res.order.price)}`,
         { parse_mode: 'HTML' }
       );
       maybeNotifyOrderUpdate(bot, ctx.chat.id, res.order, res.sellPrice || res.order.price);
@@ -764,15 +798,19 @@ function attachBotHandlers(bot: Bot): void {
     if (session.flow === 'post_stars_amount') {
       const amount = Number(text);
       if (!Number.isInteger(amount) || amount < 1 || amount > 100000) {
-        return ctx.reply('⚠️ Miqdor 1 dan 100 000 gacha butun son bo‘lishi kerak.');
+        return ctx.reply(`${emo(config, 'warn')} Miqdor 1 dan 100 000 gacha butun son bo‘lishi kerak.`, { parse_mode: 'HTML' });
       }
       setSession(userId, { flow: 'post_stars_link', amount });
-      return ctx.reply('📢 Post havolasini yuboring (https://t.me/kanal/123):');
+      return ctx.reply(
+        `${emo(config, 'mega')} <b>${amount} Stars (post)</b>\n\n` +
+          cardBlock(config, 'link', 'Post havolasi', 'Masalan: <code>https://t.me/kanal/123</code>'),
+        { parse_mode: 'HTML' }
+      );
     }
 
     if (session.flow === 'post_stars_link') {
       const post = normalizePostLink(text);
-      if (!post) return ctx.reply('⚠️ Post havolasi noto‘g‘ri. Masalan: https://t.me/durov/123');
+      if (!post) return ctx.reply(`${emo(config, 'warn')} Post havolasi noto‘g‘ri. Masalan: https://t.me/durov/123`, { parse_mode: 'HTML' });
       clearSession(userId);
       const res = await executeStorePurchase({
         product: 'post_stars',
@@ -782,10 +820,10 @@ function attachBotHandlers(bot: Bot): void {
       });
       if (!res.ok || !res.order) {
         const g = mapTpErrorToUzbek(res.error || 'server_error', res.message, res.extra);
-        return ctx.reply(`❌ <b>${escapeHtml(g.title)}</b>\n${escapeHtml(g.description)}`, { parse_mode: 'HTML' });
+        return ctx.reply(`${emo(config, 'fail')} <b>${escapeHtml(g.title)}</b>\n${escapeHtml(g.description)}`, { parse_mode: 'HTML' });
       }
       await ctx.reply(
-        `✅ <b>Bajarildi!</b>\n\n${formatOrderSummaryUz(res.order, res.sellPrice || res.order.price)}`,
+        `${emo(config, 'ok')} <b>Bajarildi!</b>\n\n${formatOrderSummaryUz(res.order, res.sellPrice || res.order.price)}`,
         { parse_mode: 'HTML' }
       );
       maybeNotifyOrderUpdate(bot, ctx.chat.id, res.order, res.sellPrice || res.order.price);
@@ -794,9 +832,9 @@ function attachBotHandlers(bot: Bot): void {
 
     if (session.flow === 'premium_username') {
       const username = normalizeTelegramUsername(text);
-      if (!username) return ctx.reply('⚠️ Username noto‘g‘ri.');
+      if (!username) return ctx.reply(`${emo(config, 'warn')} Username noto‘g‘ri.`, { parse_mode: 'HTML' });
       clearSession(userId);
-      const waitMsg = await ctx.reply('⏳ Premium obuna yuborilmoqda...');
+      const waitMsg = await ctx.reply(`${emo(config, 'wait')} Premium obuna yuborilmoqda...`, { parse_mode: 'HTML' });
       const res = await executeStorePurchase({
         product: 'premium',
         params: { username, months: session.months },
@@ -808,14 +846,14 @@ function attachBotHandlers(bot: Bot): void {
         return ctx.api.editMessageText(
           ctx.chat.id,
           waitMsg.message_id,
-          `❌ <b>${escapeHtml(g.title)}</b>\n${escapeHtml(g.description)}`,
+          `${emo(config, 'fail')} <b>${escapeHtml(g.title)}</b>\n${escapeHtml(g.description)}`,
           { parse_mode: 'HTML' }
         );
       }
       await ctx.api.editMessageText(
         ctx.chat.id,
         waitMsg.message_id,
-        `✅ <b>Premium yuborildi!</b>\n\n${formatOrderSummaryUz(res.order, res.sellPrice || res.order.price)}`,
+        `${emo(config, 'ok')} <b>Premium yuborildi!</b>\n\n${formatOrderSummaryUz(res.order, res.sellPrice || res.order.price)}`,
         { parse_mode: 'HTML' }
       );
       maybeNotifyOrderUpdate(bot, ctx.chat.id, res.order, res.sellPrice || res.order.price);
@@ -824,7 +862,7 @@ function attachBotHandlers(bot: Bot): void {
 
     if (session.flow === 'gift_username') {
       const username = normalizeTelegramUsername(text);
-      if (!username) return ctx.reply('⚠️ Username noto‘g‘ri.');
+      if (!username) return ctx.reply(`${emo(config, 'warn')} Username noto‘g‘ri.`, { parse_mode: 'HTML' });
       setSession(userId, {
         flow: 'gift_comment',
         giftId: session.giftId,
@@ -832,13 +870,16 @@ function attachBotHandlers(bot: Bot): void {
         sellPrice: session.sellPrice,
         username,
       });
-      return ctx.reply('✍️ Giftga izoh yozing (izohsiz yuborish uchun "-" yozing):');
+      return ctx.reply(
+        `${emo(config, 'pencil')} <b>Giftga izoh</b>\n\n<blockquote>Izoh yozing (izohsiz yuborish uchun "-" yozing, maks. 200 belgi):</blockquote>`,
+        { parse_mode: 'HTML' }
+      );
     }
 
     if (session.flow === 'gift_comment') {
       const comment = text === '-' ? '' : text;
       const check = validateGiftComment(comment);
-      if (!check.valid) return ctx.reply('⚠️ Izoh 200 belgidan oshmasligi kerak.');
+      if (!check.valid) return ctx.reply(`${emo(config, 'warn')} Izoh 200 belgidan oshmasligi kerak.`, { parse_mode: 'HTML' });
       clearSession(userId);
       const res = await executeStorePurchase({
         product: 'gift',
@@ -848,10 +889,10 @@ function attachBotHandlers(bot: Bot): void {
       });
       if (!res.ok || !res.order) {
         const g = mapTpErrorToUzbek(res.error || 'server_error', res.message, res.extra);
-        return ctx.reply(`❌ <b>${escapeHtml(g.title)}</b>\n${escapeHtml(g.description)}`, { parse_mode: 'HTML' });
+        return ctx.reply(`${emo(config, 'fail')} <b>${escapeHtml(g.title)}</b>\n${escapeHtml(g.description)}`, { parse_mode: 'HTML' });
       }
       await ctx.reply(
-        `🎁 <b>Gift yuborildi!</b>\n\n${formatOrderSummaryUz(res.order, res.sellPrice || res.order.price)}`,
+        `${emo(config, 'gift')} <b>Gift yuborildi!</b>\n\n${formatOrderSummaryUz(res.order, res.sellPrice || res.order.price)}`,
         { parse_mode: 'HTML' }
       );
       maybeNotifyOrderUpdate(bot, ctx.chat.id, res.order, res.sellPrice || res.order.price);
@@ -860,7 +901,7 @@ function attachBotHandlers(bot: Bot): void {
 
     if (session.flow === 'donat_player') {
       const playerId = validatePlayerId(text);
-      if (!playerId) return ctx.reply('⚠️ Player ID faqat raqamlardan iborat bo‘lishi kerak (4–20 xona).');
+      if (!playerId) return ctx.reply(`${emo(config, 'warn')} Player ID faqat raqamlardan iborat bo‘lishi kerak (4–20 xona).`, { parse_mode: 'HTML' });
       clearSession(userId);
       const res = await executeStorePurchase({
         product: 'donat',
@@ -870,10 +911,10 @@ function attachBotHandlers(bot: Bot): void {
       });
       if (!res.ok || !res.order) {
         const g = mapTpErrorToUzbek(res.error || 'server_error', res.message, res.extra);
-        return ctx.reply(`❌ <b>${escapeHtml(g.title)}</b>\n${escapeHtml(g.description)}`, { parse_mode: 'HTML' });
+        return ctx.reply(`${emo(config, 'fail')} <b>${escapeHtml(g.title)}</b>\n${escapeHtml(g.description)}`, { parse_mode: 'HTML' });
       }
       await ctx.reply(
-        `🎮 <b>Buyurtma qabul qilindi!</b>\n\n${formatOrderSummaryUz(res.order, res.sellPrice || res.order.price)}`,
+        `${emo(config, 'game')} <b>Buyurtma qabul qilindi!</b>\n\n${formatOrderSummaryUz(res.order, res.sellPrice || res.order.price)}`,
         { parse_mode: 'HTML' }
       );
       maybeNotifyOrderUpdate(bot, ctx.chat.id, res.order, res.sellPrice || res.order.price);
@@ -882,14 +923,14 @@ function attachBotHandlers(bot: Bot): void {
 
     if (session.flow === 'rent_connect') {
       const link = validateTonConnectLink(text);
-      if (!link) return ctx.reply('⚠️ Havola tc:// bilan boshlanishi kerak.');
+      if (!link) return ctx.reply(`${emo(config, 'warn')} Havola tc:// bilan boshlanishi kerak.`, { parse_mode: 'HTML' });
       clearSession(userId);
       const res = await tpCall('rent.connect', { order_id: session.orderId, link });
       if (!res.ok) {
         const g = mapTpErrorToUzbek(String(res.error || ''), String(res.message || ''));
-        return ctx.reply(`❌ <b>${escapeHtml(g.title)}</b>\n${escapeHtml(g.description)}`, { parse_mode: 'HTML' });
+        return ctx.reply(`${emo(config, 'fail')} <b>${escapeHtml(g.title)}</b>\n${escapeHtml(g.description)}`, { parse_mode: 'HTML' });
       }
-      return ctx.reply(`✅ Buyurtma #W${session.orderId} Fragment akkauntiga muvaffaqiyatli ulandi!`);
+      return ctx.reply(`${emo(config, 'ok')} Buyurtma #W${session.orderId} Fragment akkauntiga muvaffaqiyatli ulandi!`, { parse_mode: 'HTML' });
     }
   });
 }
