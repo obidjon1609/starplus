@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { executeSandboxAction } from './sandboxProvider';
+import { executeSandboxAction } from './sandboxProvider.ts';
 
 test('sandbox stars.buy enforces request_id idempotency and duplicate_request protection', () => {
   const reqId = 'test-stars-idem-1';

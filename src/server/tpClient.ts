@@ -1,11 +1,11 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { executeSandboxAction } from './sandboxProvider';
-import { getPartnerConfig, recordOrder, updateOrderSnapshot } from './store';
-import { calculateSellPrice, computeMaxPriceBuffer } from '../shared/pricing';
-import { generateRequestId } from '../shared/validation';
-import type { ProductKey, TpOrder } from '../shared/types';
+import { executeSandboxAction } from './sandboxProvider.ts';
+import { getPartnerConfig, recordOrder, updateOrderSnapshot } from './store.ts';
+import { calculateSellPrice, computeMaxPriceBuffer } from '../shared/pricing.ts';
+import { generateRequestId } from '../shared/validation.ts';
+import type { ProductKey, TpOrder } from '../shared/types.ts';
 
 const TP_API_URL = 'https://trafikplus.uz/web_app/partner.php';
 const MEDIA_CACHE_DIR = path.resolve(process.cwd(), 'data', 'media-cache');
