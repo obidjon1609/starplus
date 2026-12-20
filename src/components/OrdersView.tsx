@@ -194,7 +194,7 @@ export function OrdersView({ refreshSignal }: OrdersViewProps) {
   };
 
   return (
-    <section className="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-8 pb-24 md:pb-12 space-y-5 sm:space-y-6">
+    <section className="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-8 pb-32 md:pb-12 space-y-5 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--cream-border)] pb-5">
         <div className="min-w-0">
           <h1 className="font-display text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100">
@@ -207,7 +207,7 @@ export function OrdersView({ refreshSignal }: OrdersViewProps) {
         <button
           type="button"
           onClick={() => void loadOrders(true)}
-          className="ios-tap min-h-[42px] px-4 py-2 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-surface)] text-sm font-semibold text-stone-700 dark:text-stone-200 hover:border-stone-400/50 inline-flex items-center gap-2 self-start sm:self-auto shrink-0"
+          className="ios-tap min-h-[42px] px-4 py-2 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-surface)] text-sm font-semibold text-stone-700 dark:text-stone-200 hover:border-stone-400/50 inline-flex items-center gap-2 self-start sm:self-auto shrink-0"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           <span>Yangilash</span>
@@ -216,13 +216,13 @@ export function OrdersView({ refreshSignal }: OrdersViewProps) {
 
       {/* Filters */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-1 p-1 rounded-[16px] ios-track overflow-x-auto scrollbar-none max-w-full">
+        <div className="flex items-center gap-1 p-1 rounded-[22px] ios-track overflow-x-auto scrollbar-none max-w-full">
           {STATUS_FILTERS.map((f) => (
             <button
               key={f.id}
               type="button"
               onClick={() => setStatusFilter(f.id)}
-              className={`ios-tap min-h-[38px] px-3.5 py-1.5 rounded-[12px] text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
+              className={`ios-tap min-h-[38px] px-3.5 py-1.5 rounded-[16px] text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
                 statusFilter === f.id
                   ? 'ios-accent-bg shadow-xs'
                   : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
@@ -237,7 +237,7 @@ export function OrdersView({ refreshSignal }: OrdersViewProps) {
           aria-label="Mahsulot turi bo‘yicha filtrlash"
           value={productFilter}
           onChange={(e) => setProductFilter(e.target.value)}
-          className="min-h-[44px] px-3 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-surface)] text-stone-800 dark:text-stone-200 text-[16px] sm:text-xs font-medium"
+          className="min-h-[44px] px-3 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-surface)] text-stone-800 dark:text-stone-200 text-[16px] sm:text-xs font-medium"
         >
           <option value="">Barcha mahsulotlar</option>
           {(Object.keys(ALL_PRODUCT_LABELS) as Array<keyof typeof ALL_PRODUCT_LABELS>).map((key) => (
@@ -276,7 +276,7 @@ export function OrdersView({ refreshSignal }: OrdersViewProps) {
                   {(ord.product === 'nft' || (ord.product === 'rent' && ord.category !== 'username')) &&
                     ord.collection &&
                     ord.num && (
-                      <div className="w-14 h-14 rounded-[14px] overflow-hidden shrink-0 border border-[var(--cream-border)]">
+                      <div className="w-14 h-14 rounded-[18px] overflow-hidden shrink-0 border border-[var(--cream-border)]">
                         <CollectibleVisual
                           src={ord.image}
                           fragmentSlug={buildFragmentGiftSlug(ord.collection, ord.num)}
@@ -316,7 +316,7 @@ export function OrdersView({ refreshSignal }: OrdersViewProps) {
 
               {/* Error reason */}
               {ord.status === 'failed' && ord.error && (
-                <p className="text-xs text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 p-3 rounded-[14px] border border-rose-200 dark:border-rose-900">
+                <p className="text-xs text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 p-3 rounded-[18px] border border-rose-200 dark:border-rose-900">
                   {ord.error.message}
                 </p>
               )}
@@ -334,7 +334,7 @@ export function OrdersView({ refreshSignal }: OrdersViewProps) {
                     return (
                       <div
                         key={item.s}
-                        className={`px-3 py-2 rounded-[12px] text-xs font-medium border ${
+                        className={`px-3 py-2 rounded-[16px] text-xs font-medium border ${
                           done
                             ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
                             : 'ios-track text-stone-500 dark:text-stone-400'
@@ -373,7 +373,7 @@ export function OrdersView({ refreshSignal }: OrdersViewProps) {
                     type="button"
                     disabled={busyOrderId === ord.id}
                     onClick={() => void handleGetCode(ord.id)}
-                    className="ios-tap min-h-[44px] px-4 py-2 rounded-[14px] ios-accent-bg text-xs font-semibold whitespace-nowrap shrink-0 w-full sm:w-auto"
+                    className="ios-tap min-h-[44px] px-4 py-2 rounded-[18px] ios-accent-bg text-xs font-semibold whitespace-nowrap shrink-0 w-full sm:w-auto"
                   >
                     {busyOrderId === ord.id ? 'Tekshirilmoqda...' : 'Kirish kodini olish'}
                   </button>
@@ -407,13 +407,13 @@ export function OrdersView({ refreshSignal }: OrdersViewProps) {
                           setConnectInputs((p) => ({ ...p, [ord.id]: e.target.value }))
                         }
                         placeholder="tc://?v=2&id=..."
-                        className="flex-1 min-h-[44px] px-3 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
+                        className="flex-1 min-h-[44px] px-3 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
                       />
                       <button
                         type="button"
                         disabled={busyOrderId === ord.id}
                         onClick={() => void handleConnectRent(ord.id)}
-                        className="ios-tap min-h-[44px] px-3.5 rounded-[14px] ios-accent-bg text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+                        className="ios-tap min-h-[44px] px-3.5 rounded-[18px] ios-accent-bg text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
                       >
                         <Link2 className="w-3.5 h-3.5" />
                         <span>{ord.connected ? 'Qayta ulash' : 'Fragment ulash'}</span>
@@ -427,7 +427,7 @@ export function OrdersView({ refreshSignal }: OrdersViewProps) {
                         onChange={(e) =>
                           setExtendDays((p) => ({ ...p, [ord.id]: Number(e.target.value) }))
                         }
-                        className="min-h-[44px] px-3 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-xs font-medium"
+                        className="min-h-[44px] px-3 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-xs font-medium"
                       >
                         <option value={1}>+1 kun</option>
                         <option value={3}>+3 kun</option>
@@ -439,7 +439,7 @@ export function OrdersView({ refreshSignal }: OrdersViewProps) {
                         type="button"
                         disabled={busyOrderId === ord.id || ord.extending}
                         onClick={() => void handleExtendRent(ord.id)}
-                        className="ios-tap flex-1 min-h-[44px] px-3 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-surface)] hover:border-stone-400/50 text-xs font-semibold text-stone-800 dark:text-stone-100 inline-flex items-center justify-center gap-1.5"
+                        className="ios-tap flex-1 min-h-[44px] px-3 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-surface)] hover:border-stone-400/50 text-xs font-semibold text-stone-800 dark:text-stone-100 inline-flex items-center justify-center gap-1.5"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>{ord.extending ? 'Uzaytirilmoqda...' : 'Muddatni uzaytirish'}</span>

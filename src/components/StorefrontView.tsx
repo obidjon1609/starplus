@@ -739,12 +739,12 @@ export function StorefrontView({
   ]);
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 md:py-9 pb-24 md:pb-12 space-y-5 sm:space-y-7">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 md:py-9 pb-32 md:pb-12 space-y-5 sm:space-y-7">
       {/* Admin-configured Announcement Banner */}
       {settings.announcement?.enabled && settings.announcement.text && (
         <div
           data-testid="store-announcement"
-          className={`px-4 py-3 rounded-[16px] border flex items-center gap-3 text-xs sm:text-sm font-medium ${
+          className={`px-4 py-3 rounded-[22px] border flex items-center gap-3 text-xs sm:text-sm font-medium ${
             settings.announcement.tone === 'warning'
               ? 'bg-amber-50/90 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200'
               : settings.announcement.tone === 'info'
@@ -761,7 +761,7 @@ export function StorefrontView({
       {settings.maintenanceMode && (
         <div
           data-testid="store-maintenance-banner"
-          className="p-4 sm:p-5 rounded-[18px] bg-amber-50/90 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 flex items-start gap-3"
+          className="p-4 sm:p-5 rounded-[24px] bg-amber-50/90 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 flex items-start gap-3"
         >
           <Wrench className="w-5 h-5 text-amber-700 dark:text-amber-300 shrink-0 mt-0.5" />
           <div className="space-y-1 text-xs sm:text-sm text-amber-900 dark:text-amber-100">
@@ -771,43 +771,29 @@ export function StorefrontView({
         </div>
       )}
 
-      {/* Focused Editorial Hero Strip */}
-      <section className="flex flex-col md:flex-row md:items-end justify-between gap-3 md:gap-6 border-b border-[var(--cream-border)] pb-4 md:pb-5">
-        <div className="space-y-1.5 max-w-2xl min-w-0">
-          <p className="text-xs font-semibold ios-accent-text">
+      {/* Glassy cartoon hero card */}
+      <section className="relative overflow-hidden ios-widget p-4 sm:p-7">
+        <span aria-hidden="true" className="floaty absolute -top-2 right-4 sm:top-6 sm:right-24 text-4xl sm:text-[120px] opacity-95 select-none" style={{ ['--r' as string]: '12deg' }}>⭐</span>
+        <span aria-hidden="true" className="floaty absolute bottom-3 right-14 sm:bottom-8 sm:right-72 text-2xl sm:text-7xl opacity-90 select-none" style={{ ['--r' as string]: '-10deg', animationDelay: '1.2s' }}>💎</span>
+        <span aria-hidden="true" className="floaty absolute top-12 right-1 sm:top-24 sm:right-8 text-xl sm:text-6xl opacity-90 select-none" style={{ ['--r' as string]: '8deg', animationDelay: '2s' }}>🎁</span>
+        <div className="relative space-y-2 max-w-xl pr-16 sm:pr-40">
+          <p className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ios-accent-tint text-[11px] sm:text-xs font-bold">
+            <span className="w-1.5 h-1.5 rounded-full bg-current" />
             {bootstrap.telegramUser
               ? `Xush kelibsiz, ${bootstrap.telegramUser.first_name}`
               : settings.heroTagline}
-            {' · '}
-            {bootstrap.apiMode === 'live' ? 'Jonli API ulangan' : 'Sandbox sinov rejimi'}
           </p>
-          <h1 className="font-display text-lg sm:text-3xl md:text-4xl font-bold tracking-tight text-stone-900 dark:text-stone-100 text-balance">
+          <h1 className="font-display text-xl sm:text-4xl font-semibold tracking-tight text-[var(--ink)] text-balance leading-tight">
             {settings.heroTitle}
           </h1>
-          <p className="hidden sm:block text-sm text-stone-600 dark:text-stone-400">
-            Avtomatik yetkazib berish, narx himoyasi va har bir buyurtma uchun takrorlanmas tranzaksiya nazorati.
-          </p>
         </div>
-
-        <div className="hidden sm:grid grid-cols-3 gap-6 shrink-0 text-left sm:text-right">
-          <div>
-            <p className="text-xs text-stone-500 dark:text-stone-400">Yetkazish</p>
-            <p className="font-display text-base sm:text-lg font-semibold text-stone-900 dark:text-stone-100 tabular-nums">
-              5–60 soniya
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-stone-500 dark:text-stone-400">Xizmatlar</p>
-            <p className="font-display text-base sm:text-lg font-semibold text-stone-900 dark:text-stone-100 tabular-nums">
-              {enabledTabs.length} ta bo‘lim
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-stone-500 dark:text-stone-400">Fasl</p>
-            <p className="font-display text-base sm:text-lg font-semibold ios-accent-text">
-              {activeSeason.label}
-            </p>
-          </div>
+        <div className="relative mt-4 flex flex-wrap gap-2 text-xs font-bold text-[var(--ink)]">
+          <span className="px-3 py-1.5 rounded-full ios-track">⚡ 5–60 soniya</span>
+          <span className="px-3 py-1.5 rounded-full ios-track">🛡 Narx himoyasi</span>
+          <span className="px-3 py-1.5 rounded-full ios-track">{enabledTabs.length} ta xizmat</span>
+          {bootstrap.apiMode !== 'live' && (
+            <span className="px-3 py-1.5 rounded-full ios-track">🧪 Sinov rejimi</span>
+          )}
         </div>
       </section>
 
@@ -817,7 +803,7 @@ export function StorefrontView({
           type="button"
           onClick={() => setShowWidgetsMobile((v) => !v)}
           aria-expanded={showWidgetsMobile}
-          className="sm:hidden ios-tap w-full flex items-center justify-between px-4 min-h-[44px] rounded-[14px] ios-track text-sm font-semibold text-stone-700 dark:text-stone-200"
+          className="sm:hidden ios-tap w-full flex items-center justify-between px-4 min-h-[44px] rounded-[18px] ios-track text-sm font-semibold text-stone-700 dark:text-stone-200"
         >
           <span>Fasl, mavzu va statistika</span>
           <span aria-hidden="true">{showWidgetsMobile ? '▲' : '▼'}</span>
@@ -846,14 +832,14 @@ export function StorefrontView({
       <section
         aria-label="Katalog filtri"
         ref={configuratorRef}
-        className="space-y-3 scroll-mt-20 max-sm:sticky max-sm:top-12 max-sm:z-20 max-sm:-mx-3 max-sm:px-3 max-sm:py-2 max-sm:bg-[var(--cream-glass)] max-sm:backdrop-blur-xl"
+        className="space-y-3 scroll-mt-20 max-sm:sticky max-sm:top-[60px] max-sm:z-20 max-sm:-mx-3 max-sm:px-3 max-sm:py-2 max-sm:bg-[var(--cream-glass)] max-sm:backdrop-blur-xl"
       >
         <div
           role="group"
           aria-label="Xizmat toifalari filtri"
           className="hidden sm:flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
         >
-          <div className="flex items-center gap-1 p-1 rounded-[16px] ios-track overflow-x-auto scrollbar-none max-w-full">
+          <div className="flex items-center gap-1 p-1 rounded-[22px] ios-track overflow-x-auto scrollbar-none max-w-full">
             {visibleCategoryFilters.map((cat) => {
               const selected = activeCategory === cat.key;
               return (
@@ -863,7 +849,7 @@ export function StorefrontView({
                   data-testid={`category-filter-${cat.key}`}
                   aria-pressed={selected}
                   onClick={() => handleCategoryFilterChange(cat.key)}
-                  className={`ios-tap min-h-[38px] px-3 py-1.5 rounded-[12px] text-xs font-semibold whitespace-nowrap shrink-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--season-accent)] ${
+                  className={`ios-tap min-h-[38px] px-3 py-1.5 rounded-[16px] text-xs font-semibold whitespace-nowrap shrink-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--season-accent)] ${
                     selected
                       ? 'ios-accent-bg shadow-xs'
                       : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
@@ -894,7 +880,7 @@ export function StorefrontView({
                 data-testid={`product-tab-${tab.key}`}
                 aria-selected={isActive}
                 onClick={() => handleProductChange(tab.key)}
-                className={`ios-tap min-h-[44px] px-4 py-2 rounded-[14px] text-sm font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 transition-all border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--season-accent)] ${
+                className={`ios-tap min-h-[44px] px-4 py-2 rounded-[18px] text-sm font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 transition-all border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--season-accent)] ${
                   isActive
                     ? 'ios-accent-bg border-transparent shadow-sm'
                     : 'bg-[var(--cream-surface)] text-stone-700 dark:text-stone-200 border-[var(--cream-border)] hover:border-stone-400/40'
@@ -937,7 +923,7 @@ export function StorefrontView({
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="@durov yoki https://t.me/durov"
-                  className="w-full min-h-[44px] px-3.5 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
+                  className="w-full min-h-[44px] px-3.5 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
                 />
               </div>
 
@@ -954,7 +940,7 @@ export function StorefrontView({
                       key={preset}
                       type="button"
                       onClick={() => setStarsAmount(preset)}
-                      className={`ios-tap min-h-[44px] rounded-[14px] text-sm font-semibold tabular-nums border transition-all ${
+                      className={`ios-tap min-h-[44px] rounded-[18px] text-sm font-semibold tabular-nums border transition-all ${
                         starsAmount === preset
                           ? 'ios-accent-bg border-transparent'
                           : 'ios-track text-stone-800 dark:text-stone-200 hover:border-stone-400/50'
@@ -971,7 +957,7 @@ export function StorefrontView({
                   max={starsMax}
                   value={starsAmount}
                   onChange={(e) => setStarsAmount(Number(e.target.value))}
-                  className="w-full min-h-[44px] px-3.5 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
+                  className="w-full min-h-[44px] px-3.5 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
                 />
               </div>
             </div>
@@ -1002,7 +988,7 @@ export function StorefrontView({
                   value={postLink}
                   onChange={(e) => setPostLink(e.target.value)}
                   placeholder="https://t.me/durov/123"
-                  className="w-full min-h-[44px] px-3.5 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
+                  className="w-full min-h-[44px] px-3.5 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
                 />
               </div>
 
@@ -1019,7 +1005,7 @@ export function StorefrontView({
                       key={preset}
                       type="button"
                       onClick={() => setPostStarsAmount(preset)}
-                      className={`ios-tap min-h-[44px] rounded-[14px] text-sm font-semibold tabular-nums border transition-all ${
+                      className={`ios-tap min-h-[44px] rounded-[18px] text-sm font-semibold tabular-nums border transition-all ${
                         postStarsAmount === preset
                           ? 'ios-accent-bg border-transparent'
                           : 'ios-track text-stone-800 dark:text-stone-200 hover:border-stone-400/50'
@@ -1036,7 +1022,7 @@ export function StorefrontView({
                   max={100000}
                   value={postStarsAmount}
                   onChange={(e) => setPostStarsAmount(Number(e.target.value))}
-                  className="w-full min-h-[44px] px-3.5 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
+                  className="w-full min-h-[44px] px-3.5 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
                 />
               </div>
             </div>
@@ -1067,7 +1053,7 @@ export function StorefrontView({
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="@durov"
-                  className="w-full min-h-[44px] px-3.5 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
+                  className="w-full min-h-[44px] px-3.5 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
                 />
               </div>
 
@@ -1079,7 +1065,7 @@ export function StorefrontView({
                       key={pkg.months}
                       type="button"
                       onClick={() => setPremiumMonths(pkg.months)}
-                      className={`ios-tap p-4 rounded-[16px] border text-left transition-all ${
+                      className={`ios-tap p-4 rounded-[22px] border text-left transition-all ${
                         selected
                           ? 'border-[var(--season-accent)] bg-[var(--season-tint)] ring-1 ring-[var(--season-accent)]'
                           : 'border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#1E212A] hover:border-stone-400/50'
@@ -1118,7 +1104,7 @@ export function StorefrontView({
                   {[1, 2, 3, 4, 5, 6].map((n) => (
                     <div
                       key={n}
-                      className="h-28 rounded-[16px] ios-track animate-pulse"
+                      className="h-28 rounded-[22px] ios-track animate-pulse"
                     />
                   ))}
                 </div>
@@ -1131,7 +1117,7 @@ export function StorefrontView({
                         key={gift.id}
                         type="button"
                         onClick={() => setSelectedGiftId(gift.id)}
-                        className={`ios-tap p-3.5 rounded-[16px] border text-left transition-all min-w-0 ${
+                        className={`ios-tap p-3.5 rounded-[22px] border text-left transition-all min-w-0 ${
                           selected
                             ? 'border-[var(--season-accent)] bg-[var(--season-tint)] ring-1 ring-[var(--season-accent)]'
                             : 'border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#1E212A] hover:border-stone-400/50'
@@ -1169,7 +1155,7 @@ export function StorefrontView({
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="@durov"
-                    className="w-full min-h-[44px] px-3.5 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
+                    className="w-full min-h-[44px] px-3.5 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -1186,7 +1172,7 @@ export function StorefrontView({
                     value={giftComment}
                     onChange={(e) => setGiftComment(e.target.value)}
                     placeholder="Tabriklayman!"
-                    className="w-full min-h-[44px] px-3.5 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
+                    className="w-full min-h-[44px] px-3.5 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
                   />
                 </div>
               </div>
@@ -1214,7 +1200,7 @@ export function StorefrontView({
                       setSelectedGameId(g.game_id);
                       if (g.packages[0]) setSelectedDonatPkgId(g.packages[0].id);
                     }}
-                    className={`ios-tap min-h-[42px] px-4 py-2 rounded-[14px] text-sm font-semibold border transition-all ${
+                    className={`ios-tap min-h-[42px] px-4 py-2 rounded-[18px] text-sm font-semibold border transition-all ${
                       selectedGameId === g.game_id
                         ? 'ios-accent-bg border-transparent'
                         : 'ios-track text-stone-700 dark:text-stone-300'
@@ -1234,7 +1220,7 @@ export function StorefrontView({
                         key={pkg.id}
                         type="button"
                         onClick={() => setSelectedDonatPkgId(pkg.id)}
-                        className={`ios-tap p-3.5 rounded-[16px] border text-left transition-all min-w-0 ${
+                        className={`ios-tap p-3.5 rounded-[22px] border text-left transition-all min-w-0 ${
                           selected
                             ? 'border-[var(--season-accent)] bg-[var(--season-tint)] ring-1 ring-[var(--season-accent)]'
                             : 'border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#1E212A] hover:border-stone-400/50'
@@ -1266,7 +1252,7 @@ export function StorefrontView({
                   value={playerId}
                   onChange={(e) => setPlayerId(e.target.value.replace(/[^0-9]/g, ''))}
                   placeholder="Masalan: 5123456789"
-                  className="w-full min-h-[44px] px-3.5 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
+                  className="w-full min-h-[44px] px-3.5 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
                 />
               </div>
             </div>
@@ -1284,7 +1270,7 @@ export function StorefrontView({
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-[14px] bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+              <div className="p-3.5 rounded-[18px] bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
                 Muhim: Rasmiy Telegram ilovasidan so‘ralganda kod kelmaydi. Raqam berilgach pul qaytarilmaydi.
               </div>
 
@@ -1297,7 +1283,7 @@ export function StorefrontView({
                       type="button"
                       disabled={c.available <= 0}
                       onClick={() => setSelectedCountry(c.code)}
-                      className={`ios-tap p-4 rounded-[16px] border text-left flex items-center justify-between gap-2 transition-all min-h-[60px] ${
+                      className={`ios-tap p-4 rounded-[22px] border text-left flex items-center justify-between gap-2 transition-all min-h-[60px] ${
                         selected
                           ? 'border-[var(--season-accent)] bg-[var(--season-tint)] ring-1 ring-[var(--season-accent)]'
                           : 'border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#1E212A] hover:border-stone-400/50'
@@ -1342,7 +1328,7 @@ export function StorefrontView({
                     setNftSort(e.target.value);
                     setNftPage(1);
                   }}
-                  className="min-h-[40px] px-3 rounded-[12px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-800 dark:text-stone-200 text-[16px] sm:text-xs font-medium"
+                  className="min-h-[40px] px-3 rounded-[16px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-800 dark:text-stone-200 text-[16px] sm:text-xs font-medium"
                 >
                   <option value="price_asc">Arzonidan</option>
                   <option value="price_desc">Qimmatidan</option>
@@ -1363,7 +1349,7 @@ export function StorefrontView({
                       setNftPage(1);
                     }}
                     placeholder="Kolleksiya nomi yoki raqam..."
-                    className="w-full min-h-[44px] pl-10 pr-3 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
+                    className="w-full min-h-[44px] pl-10 pr-3 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
                   />
                 </div>
                 <select
@@ -1373,7 +1359,7 @@ export function StorefrontView({
                     setNftCollectionFilter(e.target.value);
                     setNftPage(1);
                   }}
-                  className="min-h-[44px] px-3 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm sm:max-w-[230px]"
+                  className="min-h-[44px] px-3 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm sm:max-w-[230px]"
                 >
                   <option value="">Barcha kolleksiyalar ({nftCollections.length})</option>
                   {nftCollections.map((c) => (
@@ -1395,7 +1381,7 @@ export function StorefrontView({
                         setNftCollectionFilter(col.id);
                         setNftPage(1);
                       }}
-                      className={`ios-tap min-h-[36px] px-3 py-1.5 rounded-[12px] text-xs font-semibold whitespace-nowrap shrink-0 border transition-all ${
+                      className={`ios-tap min-h-[36px] px-3 py-1.5 rounded-[16px] text-xs font-semibold whitespace-nowrap shrink-0 border transition-all ${
                         activeCol
                           ? 'ios-accent-bg border-transparent'
                           : 'ios-track text-stone-700 dark:text-stone-300'
@@ -1410,11 +1396,11 @@ export function StorefrontView({
               {catalogLoading && nftItems.length === 0 ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
                   {[1, 2, 3, 4, 5, 6].map((n) => (
-                    <div key={n} className="h-52 rounded-[18px] ios-track animate-pulse" />
+                    <div key={n} className="h-52 rounded-[24px] ios-track animate-pulse" />
                   ))}
                 </div>
               ) : nftItems.length === 0 ? (
-                <div className="p-8 rounded-[18px] border border-dashed border-[var(--cream-border)] text-center space-y-2">
+                <div className="p-8 rounded-[24px] border border-dashed border-[var(--cream-border)] text-center space-y-2">
                   <p className="text-sm font-medium text-stone-700 dark:text-stone-300">
                     Qidiruv bo‘yicha NFT topilmadi
                   </p>
@@ -1425,7 +1411,7 @@ export function StorefrontView({
                       setNftCollectionFilter('');
                       setNftPage(1);
                     }}
-                    className="px-3 py-1.5 rounded-[10px] text-xs font-semibold ios-accent-text hover:underline"
+                    className="px-3 py-1.5 rounded-[14px] text-xs font-semibold ios-accent-text hover:underline"
                   >
                     Filtrni tozalash
                   </button>
@@ -1441,7 +1427,7 @@ export function StorefrontView({
                         key={item.id}
                         type="button"
                         onClick={() => setSelectedNftId(item.id)}
-                        className={`ios-tap rounded-[18px] border overflow-hidden text-left transition-all flex flex-col bg-[var(--cream-surface)] min-w-0 ${
+                        className={`ios-tap rounded-[24px] border overflow-hidden text-left transition-all flex flex-col bg-[var(--cream-surface)] min-w-0 ${
                           selected
                             ? 'border-[var(--season-accent)] ring-2 ring-[var(--season-accent)]'
                             : 'border-[var(--cream-border)] hover:border-stone-400/50'
@@ -1478,7 +1464,7 @@ export function StorefrontView({
                       type="button"
                       disabled={nftPage <= 1}
                       onClick={() => setNftPage((p) => Math.max(1, p - 1))}
-                      className="ios-tap min-h-[38px] px-3.5 py-1.5 rounded-[12px] ios-track text-xs font-semibold disabled:opacity-40"
+                      className="ios-tap min-h-[38px] px-3.5 py-1.5 rounded-[16px] ios-track text-xs font-semibold disabled:opacity-40"
                     >
                       Oldingi
                     </button>
@@ -1486,7 +1472,7 @@ export function StorefrontView({
                       type="button"
                       disabled={nftPage >= nftPages}
                       onClick={() => setNftPage((p) => Math.min(nftPages, p + 1))}
-                      className="ios-tap min-h-[38px] px-3.5 py-1.5 rounded-[12px] ios-track text-xs font-semibold disabled:opacity-40"
+                      className="ios-tap min-h-[38px] px-3.5 py-1.5 rounded-[16px] ios-track text-xs font-semibold disabled:opacity-40"
                     >
                       Keyingi
                     </button>
@@ -1507,7 +1493,7 @@ export function StorefrontView({
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="@durov"
-                  className="w-full min-h-[44px] px-3.5 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
+                  className="w-full min-h-[44px] px-3.5 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
                 />
               </div>
             </div>
@@ -1536,7 +1522,7 @@ export function StorefrontView({
                         setRentSort(e.target.value);
                         setRentPage(1);
                       }}
-                      className="min-h-[40px] px-2.5 rounded-[12px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-800 dark:text-stone-200 text-[16px] sm:text-xs font-medium"
+                      className="min-h-[40px] px-2.5 rounded-[16px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-800 dark:text-stone-200 text-[16px] sm:text-xs font-medium"
                     >
                       <option value="price_asc">Arzonidan</option>
                       <option value="price_desc">Qimmatidan</option>
@@ -1544,14 +1530,14 @@ export function StorefrontView({
                       <option value="name_asc">Nom bo‘yicha</option>
                     </select>
                   )}
-                  <div className="flex items-center gap-1 p-1 ios-track rounded-[14px] shrink-0">
+                  <div className="flex items-center gap-1 p-1 ios-track rounded-[18px] shrink-0">
                     <button
                       type="button"
                       onClick={() => {
                         setRentCategory('gift');
                         setRentPage(1);
                       }}
-                      className={`ios-tap min-h-[34px] px-3 py-1 rounded-[10px] text-xs font-semibold transition-all ${
+                      className={`ios-tap min-h-[34px] px-3 py-1 rounded-[14px] text-xs font-semibold transition-all ${
                         rentCategory === 'gift'
                           ? 'bg-white dark:bg-[#252834] text-stone-900 dark:text-white shadow-xs'
                           : 'text-stone-600 dark:text-stone-400'
@@ -1566,7 +1552,7 @@ export function StorefrontView({
                         setRentCollectionFilter('');
                         setRentPage(1);
                       }}
-                      className={`ios-tap min-h-[34px] px-3 py-1 rounded-[10px] text-xs font-semibold transition-all ${
+                      className={`ios-tap min-h-[34px] px-3 py-1 rounded-[14px] text-xs font-semibold transition-all ${
                         rentCategory === 'username'
                           ? 'bg-white dark:bg-[#252834] text-stone-900 dark:text-white shadow-xs'
                           : 'text-stone-600 dark:text-stone-400'
@@ -1590,7 +1576,7 @@ export function StorefrontView({
                       setRentPage(1);
                     }}
                     placeholder="Kolleksiya nomi yoki raqam..."
-                    className="w-full min-h-[44px] pl-10 pr-3 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
+                    className="w-full min-h-[44px] pl-10 pr-3 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
                   />
                 </div>
                 {rentCategory === 'gift' && rentCollections.length > 0 && (
@@ -1601,7 +1587,7 @@ export function StorefrontView({
                       setRentCollectionFilter(e.target.value);
                       setRentPage(1);
                     }}
-                    className="min-h-[44px] px-3 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm sm:max-w-[230px]"
+                    className="min-h-[44px] px-3 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm sm:max-w-[230px]"
                   >
                     <option value="">Barcha kolleksiyalar ({rentCollections.length})</option>
                     {rentCollections.map((c) => (
@@ -1625,7 +1611,7 @@ export function StorefrontView({
                           setRentCollectionFilter(col.id);
                           setRentPage(1);
                         }}
-                        className={`ios-tap min-h-[36px] px-3 py-1.5 rounded-[12px] text-xs font-semibold whitespace-nowrap shrink-0 border transition-all ${
+                        className={`ios-tap min-h-[36px] px-3 py-1.5 rounded-[16px] text-xs font-semibold whitespace-nowrap shrink-0 border transition-all ${
                           activeCol
                             ? 'ios-accent-bg border-transparent'
                             : 'ios-track text-stone-700 dark:text-stone-300'
@@ -1641,11 +1627,11 @@ export function StorefrontView({
               {catalogLoading && rentItems.length === 0 ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
                   {[1, 2, 3, 4, 5, 6].map((n) => (
-                    <div key={n} className="h-52 rounded-[18px] ios-track animate-pulse" />
+                    <div key={n} className="h-52 rounded-[24px] ios-track animate-pulse" />
                   ))}
                 </div>
               ) : rentItems.length === 0 ? (
-                <div className="p-8 rounded-[18px] border border-dashed border-[var(--cream-border)] text-center space-y-2">
+                <div className="p-8 rounded-[24px] border border-dashed border-[var(--cream-border)] text-center space-y-2">
                   <p className="text-sm font-medium text-stone-700 dark:text-stone-300">
                     Qidiruv bo‘yicha ijara NFT topilmadi
                   </p>
@@ -1656,7 +1642,7 @@ export function StorefrontView({
                       setRentCollectionFilter('');
                       setRentPage(1);
                     }}
-                    className="px-3 py-1.5 rounded-[10px] text-xs font-semibold ios-accent-text hover:underline"
+                    className="px-3 py-1.5 rounded-[14px] text-xs font-semibold ios-accent-text hover:underline"
                   >
                     Filtrni tozalash
                   </button>
@@ -1671,7 +1657,7 @@ export function StorefrontView({
                         key={item.id}
                         type="button"
                         onClick={() => setSelectedRentId(item.id)}
-                        className={`ios-tap rounded-[18px] border overflow-hidden text-left transition-all flex flex-col bg-[var(--cream-surface)] min-w-0 ${
+                        className={`ios-tap rounded-[24px] border overflow-hidden text-left transition-all flex flex-col bg-[var(--cream-surface)] min-w-0 ${
                           selected
                             ? 'border-[var(--season-accent)] ring-2 ring-[var(--season-accent)]'
                             : 'border-[var(--cream-border)] hover:border-stone-400/50'
@@ -1706,13 +1692,13 @@ export function StorefrontView({
                         key={item.id}
                         type="button"
                         onClick={() => setSelectedRentId(item.id)}
-                        className={`ios-tap p-3.5 rounded-[16px] border text-left flex gap-3.5 items-center transition-all min-w-0 ${
+                        className={`ios-tap p-3.5 rounded-[22px] border text-left flex gap-3.5 items-center transition-all min-w-0 ${
                           selected
                             ? 'border-[var(--season-accent)] bg-[var(--season-tint)] ring-1 ring-[var(--season-accent)]'
                             : 'border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#1E212A] hover:border-stone-400/50'
                         }`}
                       >
-                        <div className="w-16 h-16 rounded-[12px] overflow-hidden shrink-0">
+                        <div className="w-16 h-16 rounded-[16px] overflow-hidden shrink-0">
                           <CollectibleVisual
                             title={item.name}
                             category="username"
@@ -1745,7 +1731,7 @@ export function StorefrontView({
                       type="button"
                       disabled={rentPage <= 1}
                       onClick={() => setRentPage((p) => Math.max(1, p - 1))}
-                      className="ios-tap min-h-[38px] px-3.5 py-1.5 rounded-[12px] ios-track text-xs font-semibold disabled:opacity-40"
+                      className="ios-tap min-h-[38px] px-3.5 py-1.5 rounded-[16px] ios-track text-xs font-semibold disabled:opacity-40"
                     >
                       Oldingi
                     </button>
@@ -1753,7 +1739,7 @@ export function StorefrontView({
                       type="button"
                       disabled={rentPage >= rentPages}
                       onClick={() => setRentPage((p) => Math.min(rentPages, p + 1))}
-                      className="ios-tap min-h-[38px] px-3.5 py-1.5 rounded-[12px] ios-track text-xs font-semibold disabled:opacity-40"
+                      className="ios-tap min-h-[38px] px-3.5 py-1.5 rounded-[16px] ios-track text-xs font-semibold disabled:opacity-40"
                     >
                       Keyingi
                     </button>
@@ -1779,7 +1765,7 @@ export function StorefrontView({
                       key={d}
                       type="button"
                       onClick={() => setRentDays(d)}
-                      className={`ios-tap min-h-[38px] px-3 py-1.5 rounded-[12px] text-xs font-semibold border tabular-nums ${
+                      className={`ios-tap min-h-[38px] px-3 py-1.5 rounded-[16px] text-xs font-semibold border tabular-nums ${
                         rentDays === d
                           ? 'ios-accent-bg border-transparent'
                           : 'ios-track text-stone-700 dark:text-stone-300'
@@ -1796,7 +1782,7 @@ export function StorefrontView({
                   max={Math.min(selectedRent?.max_days || 90, rentMaxDays)}
                   value={rentDays}
                   onChange={(e) => setRentDays(Number(e.target.value))}
-                  className="w-full min-h-[44px] px-3.5 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
+                  className="w-full min-h-[44px] px-3.5 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
                 />
               </div>
             </div>
@@ -1823,7 +1809,7 @@ export function StorefrontView({
                       type="button"
                       data-testid={`custom-offer-${offer.id}`}
                       onClick={() => setSelectedCustomOfferId(offer.id)}
-                      className={`ios-tap p-4 rounded-[16px] border text-left transition-all min-w-0 ${
+                      className={`ios-tap p-4 rounded-[22px] border text-left transition-all min-w-0 ${
                         selected
                           ? 'border-[var(--season-accent)] bg-[var(--season-tint)] ring-1 ring-[var(--season-accent)]'
                           : 'border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#1E212A] hover:border-stone-400/50'
@@ -1862,7 +1848,7 @@ export function StorefrontView({
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="@durov"
-                    className="w-full min-h-[44px] px-3.5 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
+                    className="w-full min-h-[44px] px-3.5 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
                   />
                 </div>
               )}
@@ -1873,7 +1859,7 @@ export function StorefrontView({
           <button
             type="button"
             onClick={() => checkoutRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-            className="lg:hidden ios-tap w-full min-h-[44px] px-4 rounded-[16px] ios-track flex items-center justify-between text-xs font-semibold text-stone-800 dark:text-stone-100"
+            className="lg:hidden ios-tap w-full min-h-[44px] px-4 rounded-[22px] ios-track flex items-center justify-between text-xs font-semibold text-stone-800 dark:text-stone-100"
           >
             <span>
               Jami to‘lov:{' '}
@@ -1953,14 +1939,14 @@ export function StorefrontView({
                       value={promoInput}
                       onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
                       placeholder="Promo-kod"
-                      className="w-full min-h-[40px] pl-8 pr-2.5 rounded-[12px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 font-mono text-[16px] sm:text-xs uppercase"
+                      className="w-full min-h-[40px] pl-8 pr-2.5 rounded-[16px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 font-mono text-[16px] sm:text-xs uppercase"
                     />
                   </div>
                   <button
                     type="button"
                     data-testid="promo-apply-btn"
                     onClick={() => setAppliedPromoCode(promoInput.trim().toUpperCase())}
-                    className="ios-tap min-h-[40px] px-3.5 rounded-[12px] ios-track text-xs font-semibold text-stone-800 dark:text-stone-100 shrink-0"
+                    className="ios-tap min-h-[40px] px-3.5 rounded-[16px] ios-track text-xs font-semibold text-stone-800 dark:text-stone-100 shrink-0"
                   >
                     Qo‘llash
                   </button>
@@ -2022,7 +2008,7 @@ export function StorefrontView({
               type="button"
               disabled={Boolean(validationError || quoteError) || purchasing || effectivePrice === null}
               onClick={() => void executeBuy(false)}
-              className="ios-tap w-full min-h-[48px] rounded-[14px] ios-accent-bg disabled:bg-stone-200 disabled:text-stone-500 dark:disabled:bg-stone-800 dark:disabled:text-stone-500 font-semibold text-sm flex items-center justify-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--season-accent)]"
+              className="ios-tap w-full min-h-[48px] rounded-[18px] ios-accent-bg disabled:bg-stone-200 disabled:text-stone-500 dark:disabled:bg-stone-800 dark:disabled:text-stone-500 font-semibold text-sm flex items-center justify-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--season-accent)]"
             >
               {purchasing ? (
                 <>
@@ -2041,7 +2027,7 @@ export function StorefrontView({
             {purchaseError && (
               <div
                 role="alert"
-                className="p-4 rounded-[16px] bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 space-y-2"
+                className="p-4 rounded-[22px] bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 space-y-2"
               >
                 <div className="flex items-start gap-2 text-rose-800 dark:text-rose-200">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -2056,7 +2042,7 @@ export function StorefrontView({
                   <button
                     type="button"
                     onClick={() => void executeBuy(true)}
-                    className="ios-tap mt-2 min-h-[38px] px-3.5 py-1.5 rounded-[12px] bg-rose-700 text-white text-xs font-medium hover:bg-rose-800"
+                    className="ios-tap mt-2 min-h-[38px] px-3.5 py-1.5 rounded-[16px] bg-rose-700 text-white text-xs font-medium hover:bg-rose-800"
                   >
                     O‘sha so‘rov bilan qayta urinish
                   </button>
@@ -2068,7 +2054,7 @@ export function StorefrontView({
             {activeReceipt && (
               <div
                 data-testid="order-receipt"
-                className="p-4 rounded-[16px] bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 space-y-3"
+                className="p-4 rounded-[22px] bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 space-y-3"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-200">
@@ -2094,7 +2080,7 @@ export function StorefrontView({
                 </p>
 
                 {activeReceipt.order.product === 'number' && activeReceipt.order.phone && (
-                  <div className="p-3 rounded-[14px] bg-[var(--cream-surface)] border border-emerald-200/80 dark:border-stone-700 space-y-2">
+                  <div className="p-3 rounded-[18px] bg-[var(--cream-surface)] border border-emerald-200/80 dark:border-stone-700 space-y-2">
                     <p className="text-xs text-stone-500">Berilgan raqam:</p>
                     <p className="font-mono text-base font-bold text-stone-900 dark:text-stone-100 select-all break-all">
                       {activeReceipt.order.phone}
@@ -2103,7 +2089,7 @@ export function StorefrontView({
                       type="button"
                       disabled={codeLoading}
                       onClick={() => void handleGetNumberCode(activeReceipt.order.id)}
-                      className="ios-tap w-full min-h-[40px] rounded-[12px] ios-accent-bg text-xs font-semibold"
+                      className="ios-tap w-full min-h-[40px] rounded-[16px] ios-accent-bg text-xs font-semibold"
                     >
                       {codeLoading ? 'Tekshirilmoqda...' : 'Kirish kodini olish'}
                     </button>

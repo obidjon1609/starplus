@@ -349,7 +349,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
           onSubmit={(e) => void handleAuthSubmit(e)}
           className="ios-widget p-5 sm:p-6 space-y-5"
         >
-          <div className="w-11 h-11 rounded-[14px] ios-accent-tint flex items-center justify-center">
+          <div className="w-11 h-11 rounded-[18px] ios-accent-tint flex items-center justify-center">
             <Lock className="w-5 h-5" />
           </div>
           <div className="space-y-1">
@@ -380,7 +380,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
               value={passcodeInput}
               onChange={(e) => setPasscodeInput(e.target.value)}
               placeholder="Kamida 6 ta belgi"
-              className="w-full min-h-[44px] px-3.5 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
+              className="w-full min-h-[44px] px-3.5 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
             />
           </div>
 
@@ -392,7 +392,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
 
           <button
             type="submit"
-            className="ios-tap w-full min-h-[48px] rounded-[14px] ios-accent-bg text-sm font-semibold transition-all"
+            className="ios-tap w-full min-h-[48px] rounded-[18px] ios-accent-bg text-sm font-semibold transition-all"
           >
             {authState.needsSetup ? 'Parolni saqlash va kirish' : 'Panelga kirish'}
           </button>
@@ -402,7 +402,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
   }
 
   return (
-    <section className="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-8 pb-24 md:pb-12 space-y-5 sm:space-y-6">
+    <section className="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-8 pb-32 md:pb-12 space-y-5 sm:space-y-6">
       {/* Header Strip */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--cream-border)] pb-5">
         <div className="min-w-0">
@@ -423,7 +423,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
             disabled={saving || !draftConfig}
             onClick={() => void saveConfigNow()}
             data-testid="admin-save-all"
-            className={`ios-tap min-h-[42px] px-4 py-2 rounded-[14px] text-xs font-semibold inline-flex items-center gap-2 transition-all ${
+            className={`ios-tap min-h-[42px] px-4 py-2 rounded-[18px] text-xs font-semibold inline-flex items-center gap-2 transition-all ${
               hasUnsavedChanges
                 ? 'ios-accent-bg shadow-sm'
                 : 'ios-accent-bg opacity-90'
@@ -441,7 +441,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
           <button
             type="button"
             onClick={() => void handleLogout()}
-            className="ios-tap min-h-[42px] px-3.5 py-2 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-surface)] text-xs font-semibold text-stone-700 dark:text-stone-200 hover:border-stone-400/50 inline-flex items-center gap-1.5"
+            className="ios-tap min-h-[42px] px-3.5 py-2 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-surface)] text-xs font-semibold text-stone-700 dark:text-stone-200 hover:border-stone-400/50 inline-flex items-center gap-1.5"
           >
             <LogOut className="w-4 h-4" />
             <span>Chiqish</span>
@@ -452,7 +452,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
       {/* Feedback Banner */}
       {(saveNotice || errorNotice || hasUnsavedChanges) && (
         <div
-          className={`px-4 py-2.5 rounded-[14px] border text-xs font-medium flex flex-wrap items-center justify-between gap-2 ${
+          className={`px-4 py-2.5 rounded-[18px] border text-xs font-medium flex flex-wrap items-center justify-between gap-2 ${
             errorNotice
               ? 'bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300'
               : hasUnsavedChanges
@@ -512,7 +512,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
       <div
         role="tablist"
         aria-label="Admin panel bo‘limlari"
-        className="flex items-center gap-1.5 p-1.5 rounded-[18px] ios-track overflow-x-auto scrollbar-none"
+        className="flex items-center gap-1.5 p-1.5 rounded-[24px] ios-track overflow-x-auto scrollbar-none"
       >
         {ADMIN_TABS.map((tab) => {
           const active = activeAdminTab === tab.key;
@@ -524,7 +524,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
               aria-selected={active}
               data-testid={`admin-tab-${tab.key}`}
               onClick={() => setActiveAdminTab(tab.key)}
-              className={`ios-tap min-h-[42px] px-3.5 sm:px-4 py-2 rounded-[13px] text-xs sm:text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-all ${
+              className={`ios-tap min-h-[42px] px-3.5 sm:px-4 py-2 rounded-[17px] text-xs sm:text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-all ${
                 active
                   ? 'ios-accent-bg shadow-xs'
                   : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
@@ -575,7 +575,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                       onChange={(e) =>
                         setDraftConfig({ ...draftConfig, maintenanceMessage: e.target.value })
                       }
-                      className="w-full p-3 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
+                      className="w-full p-3 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
                     />
                   </div>
                 </div>
@@ -619,7 +619,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                             announcement: { ...draftConfig.announcement, tone: t.key },
                           })
                         }
-                        className={`ios-tap min-h-[38px] rounded-[12px] text-xs font-semibold border transition-all ${
+                        className={`ios-tap min-h-[38px] rounded-[16px] text-xs font-semibold border transition-all ${
                           draftConfig.announcement.tone === t.key
                             ? 'ios-accent-bg border-transparent'
                             : 'ios-track text-stone-700 dark:text-stone-300'
@@ -649,7 +649,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                         })
                       }
                       placeholder="Masalan: PROMO5 kodi bilan 5% chegirma!"
-                      className="w-full min-h-[44px] px-3.5 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
+                      className="w-full min-h-[44px] px-3.5 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--season-accent)]"
                     />
                   </div>
                 </div>
@@ -672,7 +672,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                       type="text"
                       value={draftConfig.storeName}
                       onChange={(e) => setDraftConfig({ ...draftConfig, storeName: e.target.value })}
-                      className="w-full min-h-[44px] px-3.5 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm"
+                      className="w-full min-h-[44px] px-3.5 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -685,7 +685,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                       onChange={(e) =>
                         setDraftConfig({ ...draftConfig, supportUsername: e.target.value })
                       }
-                      className="w-full min-h-[44px] px-3.5 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm"
+                      className="w-full min-h-[44px] px-3.5 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm"
                     />
                   </div>
                 </div>
@@ -698,7 +698,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                     type="text"
                     value={draftConfig.botUsername}
                     onChange={(e) => setDraftConfig({ ...draftConfig, botUsername: e.target.value })}
-                    className="w-full min-h-[44px] px-3.5 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm"
+                    className="w-full min-h-[44px] px-3.5 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm"
                   />
                 </div>
 
@@ -710,7 +710,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                     type="text"
                     value={draftConfig.heroTagline}
                     onChange={(e) => setDraftConfig({ ...draftConfig, heroTagline: e.target.value })}
-                    className="w-full min-h-[44px] px-3.5 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm"
+                    className="w-full min-h-[44px] px-3.5 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm"
                   />
                 </div>
 
@@ -722,7 +722,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                     rows={2}
                     value={draftConfig.heroTitle}
                     onChange={(e) => setDraftConfig({ ...draftConfig, heroTitle: e.target.value })}
-                    className="w-full p-3 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm"
+                    className="w-full p-3 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm"
                   />
                 </div>
               </div>
@@ -751,7 +751,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                         enabledProducts: { ...DEFAULT_ENABLED_PRODUCTS },
                       })
                     }
-                    className="ios-tap min-h-[36px] px-3 rounded-[11px] ios-track text-xs font-semibold text-stone-800 dark:text-stone-200"
+                    className="ios-tap min-h-[36px] px-3 rounded-[15px] ios-track text-xs font-semibold text-stone-800 dark:text-stone-200"
                   >
                     Barchasini yoqish
                   </button>
@@ -763,14 +763,14 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                     return (
                       <div
                         key={key}
-                        className={`p-3.5 rounded-[16px] border transition-all flex items-center justify-between gap-2 ${
+                        className={`p-3.5 rounded-[22px] border transition-all flex items-center justify-between gap-2 ${
                           enabled
                             ? 'border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#1E212A]'
                             : 'border-dashed border-stone-300 dark:border-stone-700 opacity-75'
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-[10px] ios-accent-tint flex items-center justify-center shrink-0">
+                          <div className="w-8 h-8 rounded-[14px] ios-accent-tint flex items-center justify-center shrink-0">
                             <ProductIcon product={key} className="w-4 h-4" />
                           </div>
                           <span className="text-xs sm:text-sm font-semibold text-stone-900 dark:text-stone-100 truncate">
@@ -826,7 +826,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                     {draftConfig.starsPresets.map((preset) => (
                       <div
                         key={preset}
-                        className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-[12px] ios-track border text-xs font-mono font-semibold text-stone-900 dark:text-stone-100"
+                        className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-[16px] ios-track border text-xs font-mono font-semibold text-stone-900 dark:text-stone-100"
                       >
                         <span>⭐ {preset}</span>
                         {draftConfig.starsPresets.length > 1 && (
@@ -856,12 +856,12 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                       value={newPresetVal}
                       onChange={(e) => setNewPresetVal(e.target.value)}
                       placeholder="Masalan: 5000"
-                      className="flex-1 min-h-[44px] px-3 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm font-mono"
+                      className="flex-1 min-h-[44px] px-3 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm font-mono"
                     />
                     <button
                       type="button"
                       onClick={handleAddPreset}
-                      className="ios-tap min-h-[44px] px-4 rounded-[14px] ios-accent-bg text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
+                      className="ios-tap min-h-[44px] px-4 rounded-[18px] ios-accent-bg text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Qo‘shish</span>
@@ -883,7 +883,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-[16px] ios-track border space-y-3">
+                  <div className="p-4 rounded-[22px] ios-track border space-y-3">
                     <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                       <input
                         type="text"
@@ -891,7 +891,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                         value={newOffer.emoji}
                         onChange={(e) => setNewOffer({ ...newOffer, emoji: e.target.value })}
                         placeholder="🎁"
-                        className="sm:col-span-2 min-h-[44px] px-3 text-center rounded-[12px] border border-[var(--cream-border)] bg-[var(--cream-surface)] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm"
+                        className="sm:col-span-2 min-h-[44px] px-3 text-center rounded-[16px] border border-[var(--cream-border)] bg-[var(--cream-surface)] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm"
                       />
                       <input
                         type="text"
@@ -900,7 +900,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                         value={newOffer.title}
                         onChange={(e) => setNewOffer({ ...newOffer, title: e.target.value })}
                         placeholder="Masalan: VIP Kanal Reklamasi"
-                        className="sm:col-span-6 min-h-[44px] px-3 rounded-[12px] border border-[var(--cream-border)] bg-[var(--cream-surface)] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm"
+                        className="sm:col-span-6 min-h-[44px] px-3 rounded-[16px] border border-[var(--cream-border)] bg-[var(--cream-surface)] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm"
                       />
                       <input
                         type="number"
@@ -911,7 +911,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                         value={newOffer.priceUzs}
                         onChange={(e) => setNewOffer({ ...newOffer, priceUzs: e.target.value })}
                         placeholder="50000"
-                        className="sm:col-span-4 min-h-[44px] px-3 rounded-[12px] border border-[var(--cream-border)] bg-[var(--cream-surface)] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm font-mono"
+                        className="sm:col-span-4 min-h-[44px] px-3 rounded-[16px] border border-[var(--cream-border)] bg-[var(--cream-surface)] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm font-mono"
                       />
                     </div>
                     <input
@@ -920,7 +920,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                       value={newOffer.description}
                       onChange={(e) => setNewOffer({ ...newOffer, description: e.target.value })}
                       placeholder="Qisqa tavsif (ixtiyoriy)..."
-                      className="w-full min-h-[42px] px-3 rounded-[12px] border border-[var(--cream-border)] bg-[var(--cream-surface)] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm"
+                      className="w-full min-h-[42px] px-3 rounded-[16px] border border-[var(--cream-border)] bg-[var(--cream-surface)] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm"
                     />
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <label className="inline-flex items-center gap-2 text-xs text-stone-700 dark:text-stone-300 cursor-pointer">
@@ -938,7 +938,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                         type="button"
                         data-testid="add-offer-btn"
                         onClick={handleAddCustomOffer}
-                        className="ios-tap min-h-[42px] px-4 rounded-[12px] ios-accent-bg text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                        className="ios-tap min-h-[42px] px-4 rounded-[16px] ios-accent-bg text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                       >
                         <Plus className="w-4 h-4" />
                         <span>Taklif qo‘shish</span>
@@ -955,7 +955,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                       {draftConfig.customOffers.map((offer) => (
                         <div
                           key={offer.id}
-                          className="p-3.5 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#1E212A] flex flex-wrap items-center justify-between gap-3"
+                          className="p-3.5 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#1E212A] flex flex-wrap items-center justify-between gap-3"
                         >
                           <div className="flex items-center gap-3 min-w-0 flex-1">
                             <span className="text-xl shrink-0">{offer.emoji}</span>
@@ -1004,7 +1004,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                                   customOffers: draftConfig.customOffers.filter((o) => o.id !== offer.id),
                                 })
                               }
-                              className="p-2 rounded-[10px] text-stone-400 hover:text-rose-600"
+                              className="p-2 rounded-[14px] text-stone-400 hover:text-rose-600"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -1058,7 +1058,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                                       },
                                     })
                                   }
-                                  className="w-16 sm:w-20 min-h-[38px] px-2 text-right rounded-[10px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] font-mono text-[16px] sm:text-xs tabular-nums"
+                                  className="w-16 sm:w-20 min-h-[38px] px-2 text-right rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] font-mono text-[16px] sm:text-xs tabular-nums"
                                 />
                               </td>
                               <td className="py-2.5 pl-2 text-right">
@@ -1076,7 +1076,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                                       },
                                     })
                                   }
-                                  className="w-24 sm:w-28 min-h-[38px] px-2 text-right rounded-[10px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] font-mono text-[16px] sm:text-xs tabular-nums"
+                                  className="w-24 sm:w-28 min-h-[38px] px-2 text-right rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] font-mono text-[16px] sm:text-xs tabular-nums"
                                 />
                               </td>
                             </tr>
@@ -1103,7 +1103,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                         onChange={(e) =>
                           setDraftConfig({ ...draftConfig, starsMin: Number(e.target.value) })
                         }
-                        className="w-full min-h-[42px] px-3 rounded-[12px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] font-mono text-[16px] sm:text-xs"
+                        className="w-full min-h-[42px] px-3 rounded-[16px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] font-mono text-[16px] sm:text-xs"
                       />
                     </div>
                     <div className="space-y-1">
@@ -1116,7 +1116,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                         onChange={(e) =>
                           setDraftConfig({ ...draftConfig, starsMax: Number(e.target.value) })
                         }
-                        className="w-full min-h-[42px] px-3 rounded-[12px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] font-mono text-[16px] sm:text-xs"
+                        className="w-full min-h-[42px] px-3 rounded-[16px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] font-mono text-[16px] sm:text-xs"
                       />
                     </div>
                     <div className="space-y-1">
@@ -1129,7 +1129,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                         onChange={(e) =>
                           setDraftConfig({ ...draftConfig, rentMaxDays: Number(e.target.value) })
                         }
-                        className="w-full min-h-[42px] px-3 rounded-[12px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] font-mono text-[16px] sm:text-xs"
+                        className="w-full min-h-[42px] px-3 rounded-[16px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] font-mono text-[16px] sm:text-xs"
                       />
                     </div>
                     <div className="space-y-1">
@@ -1145,7 +1145,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                             maxPriceTolerancePercent: Number(e.target.value),
                           })
                         }
-                        className="w-full min-h-[42px] px-3 rounded-[12px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] font-mono text-[16px] sm:text-xs"
+                        className="w-full min-h-[42px] px-3 rounded-[16px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] font-mono text-[16px] sm:text-xs"
                       />
                     </div>
                   </div>
@@ -1166,7 +1166,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                       aria-label="Bo‘limni tanlash"
                       value={simProduct}
                       onChange={(e) => setSimProduct(e.target.value as ProductKey)}
-                      className="min-h-[42px] px-3 rounded-[12px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-[16px] sm:text-xs"
+                      className="min-h-[42px] px-3 rounded-[16px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-[16px] sm:text-xs"
                     >
                       {(Object.keys(PRODUCT_LABELS) as ProductKey[]).map((k) => (
                         <option key={k} value={k}>
@@ -1181,13 +1181,13 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                       aria-label="Asl API tannarxi"
                       value={simCostUzs}
                       onChange={(e) => setSimCostUzs(Number(e.target.value))}
-                      className="min-h-[42px] px-3 rounded-[12px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] font-mono text-[16px] sm:text-xs"
+                      className="min-h-[42px] px-3 rounded-[16px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] font-mono text-[16px] sm:text-xs"
                     />
                   </div>
                   {(() => {
                     const calc = calculateSellPrice(simCostUzs, draftConfig.markups[simProduct]);
                     return (
-                      <div className="p-3.5 rounded-[14px] ios-track grid grid-cols-2 gap-3 text-xs">
+                      <div className="p-3.5 rounded-[18px] ios-track grid grid-cols-2 gap-3 text-xs">
                         <div>
                           <p className="text-stone-500">Mijoz narxi:</p>
                           <p className="font-mono text-base font-bold text-stone-900 dark:text-white mt-0.5 tabular-nums">
@@ -1216,7 +1216,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                     </p>
                   </div>
 
-                  <div className="p-3.5 rounded-[14px] ios-track border space-y-2.5">
+                  <div className="p-3.5 rounded-[18px] ios-track border space-y-2.5">
                     <div className="grid grid-cols-3 gap-2">
                       <input
                         type="text"
@@ -1224,7 +1224,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                         value={newPromo.code}
                         onChange={(e) => setNewPromo({ ...newPromo, code: e.target.value.toUpperCase() })}
                         placeholder="PROMO5"
-                        className="min-h-[42px] px-3 rounded-[11px] border border-[var(--cream-border)] bg-[var(--cream-surface)] font-mono text-[16px] sm:text-xs uppercase"
+                        className="min-h-[42px] px-3 rounded-[15px] border border-[var(--cream-border)] bg-[var(--cream-surface)] font-mono text-[16px] sm:text-xs uppercase"
                       />
                       <input
                         type="number"
@@ -1234,7 +1234,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                         value={newPromo.discountPercent}
                         onChange={(e) => setNewPromo({ ...newPromo, discountPercent: e.target.value })}
                         placeholder="Chegirma %"
-                        className="min-h-[42px] px-3 rounded-[11px] border border-[var(--cream-border)] bg-[var(--cream-surface)] font-mono text-[16px] sm:text-xs"
+                        className="min-h-[42px] px-3 rounded-[15px] border border-[var(--cream-border)] bg-[var(--cream-surface)] font-mono text-[16px] sm:text-xs"
                       />
                       <input
                         type="number"
@@ -1242,14 +1242,14 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                         value={newPromo.maxUses}
                         onChange={(e) => setNewPromo({ ...newPromo, maxUses: e.target.value })}
                         placeholder="Limit (0=∞)"
-                        className="min-h-[42px] px-3 rounded-[11px] border border-[var(--cream-border)] bg-[var(--cream-surface)] font-mono text-[16px] sm:text-xs"
+                        className="min-h-[42px] px-3 rounded-[15px] border border-[var(--cream-border)] bg-[var(--cream-surface)] font-mono text-[16px] sm:text-xs"
                       />
                     </div>
                     <button
                       type="button"
                       data-testid="add-promo-btn"
                       onClick={handleAddPromoCode}
-                      className="ios-tap w-full min-h-[40px] rounded-[11px] ios-accent-bg text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                      className="ios-tap w-full min-h-[40px] rounded-[15px] ios-accent-bg text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Promo-kod qo‘shish</span>
@@ -1261,7 +1261,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                       {draftConfig.promoCodes.map((p) => (
                         <div
                           key={p.code}
-                          className="p-3 rounded-[12px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#1E212A] flex items-center justify-between gap-2"
+                          className="p-3 rounded-[16px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#1E212A] flex items-center justify-between gap-2"
                         >
                           <div className="min-w-0">
                             <p className="font-mono text-sm font-bold text-stone-900 dark:text-stone-100">
@@ -1344,7 +1344,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                         key={s.key}
                         type="button"
                         onClick={() => setDraftConfig({ ...draftConfig, defaultSeason: s.key })}
-                        className={`ios-tap min-h-[40px] rounded-[12px] text-xs font-semibold border ${
+                        className={`ios-tap min-h-[40px] rounded-[16px] text-xs font-semibold border ${
                           draftConfig.defaultSeason === s.key
                             ? 'ios-accent-bg border-transparent'
                             : 'ios-track text-stone-700 dark:text-stone-300'
@@ -1372,7 +1372,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                         key={th.key}
                         type="button"
                         onClick={() => setDraftConfig({ ...draftConfig, defaultTheme: th.key })}
-                        className={`ios-tap min-h-[40px] rounded-[12px] text-xs font-semibold border ${
+                        className={`ios-tap min-h-[40px] rounded-[16px] text-xs font-semibold border ${
                           draftConfig.defaultTheme === th.key
                             ? 'ios-accent-bg border-transparent'
                             : 'ios-track text-stone-700 dark:text-stone-300'
@@ -1430,7 +1430,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                       type="button"
                       disabled={botRestarting}
                       onClick={() => void handleRestartBot()}
-                      className="ios-tap min-h-[36px] px-3 rounded-[11px] ios-track text-xs font-semibold inline-flex items-center gap-1.5"
+                      className="ios-tap min-h-[36px] px-3 rounded-[15px] ios-track text-xs font-semibold inline-flex items-center gap-1.5"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${botRestarting ? 'animate-spin' : ''}`} />
                       <span>Qayta ishga tushirish</span>
@@ -1449,7 +1449,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                         key={m.key}
                         type="button"
                         onClick={() => setDraftConfig({ ...draftConfig, botMode: m.key })}
-                        className={`ios-tap min-h-[40px] rounded-[12px] text-xs font-semibold border ${
+                        className={`ios-tap min-h-[40px] rounded-[16px] text-xs font-semibold border ${
                           draftConfig.botMode === m.key
                             ? 'ios-accent-bg border-transparent'
                             : 'ios-track text-stone-700 dark:text-stone-300'
@@ -1470,7 +1470,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                       onChange={(e) =>
                         setDraftConfig({ ...draftConfig, welcomeMessage: e.target.value })
                       }
-                      className="w-full p-3 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm"
+                      className="w-full p-3 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 text-[16px] sm:text-sm"
                     />
                   </div>
 
@@ -1505,7 +1505,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                     </p>
                   </div>
 
-                  <div className="p-3.5 rounded-[14px] ios-track border space-y-2.5">
+                  <div className="p-3.5 rounded-[18px] ios-track border space-y-2.5">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <input
                         type="text"
@@ -1513,7 +1513,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                         value={newBotCmd.command}
                         onChange={(e) => setNewBotCmd({ ...newBotCmd, command: e.target.value })}
                         placeholder="/aksiya"
-                        className="min-h-[42px] px-3 rounded-[11px] border border-[var(--cream-border)] bg-[var(--cream-surface)] font-mono text-[16px] sm:text-xs"
+                        className="min-h-[42px] px-3 rounded-[15px] border border-[var(--cream-border)] bg-[var(--cream-surface)] font-mono text-[16px] sm:text-xs"
                       />
                       <input
                         type="text"
@@ -1522,7 +1522,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                           setNewBotCmd({ ...newBotCmd, description: e.target.value })
                         }
                         placeholder="Menyudagi qisqa izoh"
-                        className="min-h-[42px] px-3 rounded-[11px] border border-[var(--cream-border)] bg-[var(--cream-surface)] text-[16px] sm:text-xs"
+                        className="min-h-[42px] px-3 rounded-[15px] border border-[var(--cream-border)] bg-[var(--cream-surface)] text-[16px] sm:text-xs"
                       />
                     </div>
                     <textarea
@@ -1531,13 +1531,13 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                       value={newBotCmd.replyText}
                       onChange={(e) => setNewBotCmd({ ...newBotCmd, replyText: e.target.value })}
                       placeholder="Bot yuboradigan javob matni..."
-                      className="w-full p-2.5 rounded-[11px] border border-[var(--cream-border)] bg-[var(--cream-surface)] text-[16px] sm:text-xs"
+                      className="w-full p-2.5 rounded-[15px] border border-[var(--cream-border)] bg-[var(--cream-surface)] text-[16px] sm:text-xs"
                     />
                     <button
                       type="button"
                       data-testid="add-bot-cmd-btn"
                       onClick={handleAddBotCommand}
-                      className="ios-tap w-full min-h-[40px] rounded-[11px] ios-accent-bg text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                      className="ios-tap w-full min-h-[40px] rounded-[15px] ios-accent-bg text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Buyruq qo‘shish</span>
@@ -1549,7 +1549,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                       {draftConfig.customBotCommands.map((cmd) => (
                         <div
                           key={cmd.command}
-                          className="p-3 rounded-[12px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#1E212A] flex items-center justify-between gap-2"
+                          className="p-3 rounded-[16px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#1E212A] flex items-center justify-between gap-2"
                         >
                           <div className="min-w-0">
                             <p className="font-mono text-xs font-bold ios-accent-text">
@@ -1637,7 +1637,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                       key={cmd}
                       type="button"
                       onClick={() => void runBotSim(cmd)}
-                      className={`ios-tap min-h-[38px] px-3 py-1.5 rounded-[11px] font-mono text-xs border transition-all ${
+                      className={`ios-tap min-h-[38px] px-3 py-1.5 rounded-[15px] font-mono text-xs border transition-all ${
                         simCommand === cmd
                           ? 'ios-accent-bg border-transparent'
                           : 'ios-track text-stone-700 dark:text-stone-300'
@@ -1655,13 +1655,13 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                     value={simCommand}
                     onChange={(e) => setSimCommand(e.target.value)}
                     placeholder="/start"
-                    className="flex-1 min-h-[44px] px-3 rounded-[14px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 font-mono text-[16px] sm:text-xs"
+                    className="flex-1 min-h-[44px] px-3 rounded-[18px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-stone-900 dark:text-stone-100 font-mono text-[16px] sm:text-xs"
                   />
                   <button
                     type="button"
                     disabled={simLoading}
                     onClick={() => void runBotSim(simCommand)}
-                    className="ios-tap min-h-[44px] px-4 rounded-[14px] ios-accent-bg text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0"
+                    className="ios-tap min-h-[44px] px-4 rounded-[18px] ios-accent-bg text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>Sinash</span>
@@ -1681,7 +1681,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                           onClick={() => {
                             if (b.callback.startsWith('/')) void runBotSim(b.callback);
                           }}
-                          className="ios-tap min-h-[38px] px-2.5 py-2 rounded-[12px] ios-track text-[11px] font-medium text-stone-700 dark:text-stone-200 text-center truncate"
+                          className="ios-tap min-h-[38px] px-2.5 py-2 rounded-[16px] ios-track text-[11px] font-medium text-stone-700 dark:text-stone-200 text-center truncate"
                         >
                           {b.label}
                         </button>
@@ -1743,7 +1743,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                   <button
                     type="button"
                     onClick={handleExportOrdersJson}
-                    className="ios-tap min-h-[36px] px-3 rounded-[11px] ios-track text-xs font-semibold inline-flex items-center gap-1.5"
+                    className="ios-tap min-h-[36px] px-3 rounded-[15px] ios-track text-xs font-semibold inline-flex items-center gap-1.5"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>JSON yuklab olish</span>
@@ -1824,7 +1824,7 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                           setPassForm({ ...passForm, currentPasscode: e.target.value })
                         }
                         placeholder="Joriy parol"
-                        className="w-full min-h-[42px] px-3 rounded-[12px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-[16px] sm:text-xs"
+                        className="w-full min-h-[42px] px-3 rounded-[16px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-[16px] sm:text-xs"
                       />
                       <input
                         type="password"
@@ -1833,14 +1833,14 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                         value={passForm.newPasscode}
                         onChange={(e) => setPassForm({ ...passForm, newPasscode: e.target.value })}
                         placeholder="Yangi parol (kamida 6 belgi)"
-                        className="w-full min-h-[42px] px-3 rounded-[12px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-[16px] sm:text-xs"
+                        className="w-full min-h-[42px] px-3 rounded-[16px] border border-[var(--cream-border)] bg-[var(--cream-subtle)] dark:bg-[#0D0E12] text-[16px] sm:text-xs"
                       />
                       {passNotice && (
                         <p className="text-xs font-medium ios-accent-text">{passNotice}</p>
                       )}
                       <button
                         type="submit"
-                        className="ios-tap w-full min-h-[42px] rounded-[12px] ios-accent-bg text-xs font-semibold"
+                        className="ios-tap w-full min-h-[42px] rounded-[16px] ios-accent-bg text-xs font-semibold"
                       >
                         Parolni yangilash
                       </button>
@@ -1862,12 +1862,12 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                     <button
                       type="button"
                       onClick={() => setConfirmReset(true)}
-                      className="ios-tap w-full min-h-[42px] rounded-[12px] border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                      className="ios-tap w-full min-h-[42px] rounded-[16px] border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/30"
                     >
                       Standart holatga qaytarish
                     </button>
                   ) : (
-                    <div className="p-3 rounded-[12px] bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 space-y-2.5">
+                    <div className="p-3 rounded-[16px] bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 space-y-2.5">
                       <p className="text-xs font-medium text-rose-800 dark:text-rose-200">
                         Tasdiqlaysizmi? Barcha maxsus sozlamalar o‘chiriladi.
                       </p>
@@ -1875,14 +1875,14 @@ export function PartnerConsoleView({ onConfigUpdated }: PartnerConsoleViewProps)
                         <button
                           type="button"
                           onClick={() => setConfirmReset(false)}
-                          className="ios-tap min-h-[38px] rounded-[10px] ios-track text-xs font-semibold"
+                          className="ios-tap min-h-[38px] rounded-[14px] ios-track text-xs font-semibold"
                         >
                           Bekor qilish
                         </button>
                         <button
                           type="button"
                           onClick={() => void handleResetAll()}
-                          className="ios-tap min-h-[38px] rounded-[10px] bg-rose-600 text-white text-xs font-semibold"
+                          className="ios-tap min-h-[38px] rounded-[14px] bg-rose-600 text-white text-xs font-semibold"
                         >
                           Ha, qaytarish
                         </button>
